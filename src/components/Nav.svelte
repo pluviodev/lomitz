@@ -5,6 +5,7 @@
 
   const items = $derived([
     { id: 'home', href: '#/', label: 'Mein Lomitz' },
+    { id: 'games', href: '#/spiele', label: 'Spiele' },
     { id: 'details', href: '#/angaben', label: 'Meine Angaben' },
     ...(auth.profile?.role === 'admin'
       ? [

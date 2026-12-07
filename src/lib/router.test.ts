@@ -24,4 +24,10 @@ describe('parseRoute', () => {
   it('Einladung ohne Code → notfound', () => {
     expect(parseRoute('#/einladung/')).toEqual({ name: 'notfound', path: '/einladung' });
   });
+  it('Spiele-Routen', () => {
+    expect(parseRoute('#/spiele')).toEqual({ name: 'games' });
+    expect(parseRoute('#/spiele/neu')).toEqual({ name: 'add-game', link: null });
+    expect(parseRoute('#/spiele/verknuepfen/0b0e5b7e-1c2d-4e5f-8a9b-0c1d2e3f4a5b'))
+      .toEqual({ name: 'add-game', link: '0b0e5b7e-1c2d-4e5f-8a9b-0c1d2e3f4a5b' });
+  });
 });

@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import type { EditionCore, PriceCategory, RegCore } from './core/types.ts';
 import type { Answers } from './core/form.ts';
+import type { Interest, InterestKind, PoolGame } from './core/games.ts';
 
 export type Edition = EditionCore & { id: string; is_active: boolean; info_md: string };
 export type Registration = RegCore & {
@@ -40,4 +41,27 @@ export async function callFunction<T>(name: string, body: object): Promise<T> {
     throw error;
   }
   return data as T;
+}
+
+export async function loadPool(editionId: string): Promise<PoolGame[]> {
+  const { data, error } = await supabase.from('pool_games').select('*').eq('edition_id', editionId);
+  if (error) throw error;
+  return (data ?? []) as PoolGame[];
+}
+
+export async function loadInterest(gameIds: string[]): Promise<Interest[]> {
+  if (!gameIds.length) return [];
+  const { data, error } = await supabase.from('pool_interest').select('*').in('brought_game_id', gameIds);
+  if (error) throw error;
+  return (data ?? []) as Interest[];
+}
+
+export async function setInterest(gameIds: string[], kind: InterestKind, on: boolean): Promise<void> {
+  const { data: u } = await supabase.auth.getUser();
+  const me = u.user!.id;
+  if (on) {
+    await supabase.from('game_interest').insert({ brought_game_id: gameIds[0], profile_id: me, kind });
+  } else {
+    await supabase.from('game_interest').delete().in('brought_game_id', gameIds).eq('profile_id', me).eq('kind', kind);
+  }
 }
