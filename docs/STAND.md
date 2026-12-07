@@ -1,0 +1,49 @@
+# Stand – Lomitz-Portal
+
+**Zuletzt aktualisiert:** 07.12.2026 · **Live:** https://pluviodev.github.io/lomitz/
+
+## Fertig und live
+
+| Meilenstein | Inhalt | Plan |
+|---|---|---|
+| M1 Gerüst | Svelte-App auf GitHub Pages, Supabase-Schema + Zugriffsregeln, Login-Portal, Keepalive | `docs/superpowers/plans/2026-12-07-m1-geruest.md` |
+| M2 Anmeldung | Einladungslinks, Anmeldeformular, Mein Lomitz (Status, Beitrag, Überweisung, Absagen), Meine Angaben, Admin: Einladungen + Zusagen, Mails über Gmail | `…/2026-12-07-m2-anmeldung.md` |
+| M3 Spiele | Spiele eintragen (BGG-Suche oder Name), Spiele-Seite mit Filtern, Duplikaten, „will spielen / kann erklären“ | `…/2026-12-07-m3-spiele.md` |
+
+Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielfigur), Link-Kategorie **Orga-Team** (automatisch dabei, steht zuerst), Admin kann Links und Anmeldungen löschen.
+
+**Accounts:** jh (Admin), Lukas (Admin). Keine Links, keine Anmeldungen (Testdaten gelöscht).
+
+## Nächste Schritte
+
+1. **BGG-Token** (Antrag am 07.12. eingereicht): Token als Function-Secret `BGG_TOKEN` setzen (nie in Chat/Repo), dann `npm run test:rls` – der bgg-Test fragt dann echt CATAN/Cascadia ab – und Suche im Browser prüfen.
+2. **M4 Orga & Admin** – Plan schreiben, dann bauen: Einstellungen der Ausgabe (inkl. Bankdaten, Infotext, Fragen), Ablaufplan, Info/FAQ-Seite, Neuigkeiten, Teilnehmerliste + Export + Bezahlt-Haken, Rundmail, Rollen vergeben.
+3. **M5 Rund machen** – Erinnerungsmail, Kalender-Datei (.ics), neue Ausgabe anlegen, Restgeld-Wahl, Übergabe an den Orga-Chef.
+4. Kleinkram: Zusage-Mail einmal echt testen; deutsche Login-Mail-Vorlage (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen.
+
+## Wo was liegt
+
+- **Spec:** `docs/superpowers/specs/2026-12-07-lomitz-event-portal-design.md`
+- **Supabase-Projekt:** Ref `pfoyyhgxpkjibhuoexiu` (Account pluviodev). Secrets dort: `SMTP_USER`, `SMTP_PASS`, `SITE_URL` (+ später `BGG_TOKEN`).
+- **Gmail der Orga:** lomitz.orga@gmail.com (App-Passwort nur als Secret).
+- **GitHub-Variablen:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (öffentlich).
+
+## Auf einem anderen Rechner weitermachen
+
+    gh auth switch --user pluviodev
+    gh repo clone pluviodev/lomitz
+    cd lomitz && npm install
+    cp .env.example .env.local        # URL + Publishable Key eintragen (stehen in den GitHub-Variablen)
+
+Für Datenbank/Functions/Tests zusätzlich (nicht im Repo, selbst anlegen):
+- Supabase-CLI-Token in `~/.supabase/access-token` (supabase.com → Account → Access Tokens), dann `npx supabase link --project-ref pfoyyhgxpkjibhuoexiu`
+- `.env.test.local` mit `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (Dashboard → API Keys)
+
+## Fallen
+
+- Neue Tabellen/Sichten in Migrationen **ausdrücklich granten** (Supabase macht das bei neuen Projekten nicht mehr); Sichten nur `select`. Migrationen fortlaufend nummerieren (zuletzt `…0010`).
+- `npx supabase db push --remote --yes` · Abfragen: `npx supabase db query --remote --read-only "<eine Anweisung>"`.
+- Edge Functions: `npm run deploy:functions` (`--no-verify-jwt`, Functions prüfen Login selbst). Gmail nur über Port 465.
+- Push mit Workflow-Dateien: `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push` (als pluviodev).
+- Svelte-Komponenten brauchen einen `<script>`-Block (sonst Fehler in svelte-check); TypeScript höchstens Version 6.
+- Originalfotos (`assets/fotos-original/`) niemals committen.
