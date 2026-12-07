@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginErrorKind, readHashSession, readTokenHash } from './auth';
+import { loginErrorKind, passwordProblem, readHashSession, readTokenHash } from './auth';
 
 describe('readTokenHash', () => {
   it('liest token_hash und type', () => {
@@ -40,5 +40,17 @@ describe('readHashSession (Standard-Mail von Supabase)', () => {
     expect(readHashSession('#/')).toBeNull();
     expect(readHashSession('')).toBeNull();
     expect(readHashSession('#/info')).toBeNull();
+  });
+});
+
+describe('passwordProblem', () => {
+  it('mindestens 8 Zeichen', () => {
+    expect(passwordProblem('kurz', 'kurz')).toBe('Mindestens 8 Zeichen');
+  });
+  it('Wiederholung muss passen', () => {
+    expect(passwordProblem('langesPasswort', 'langesPasswotr')).toBe('Die beiden Passwörter sind nicht gleich');
+  });
+  it('ok', () => {
+    expect(passwordProblem('langesPasswort', 'langesPasswort')).toBeNull();
   });
 });

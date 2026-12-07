@@ -6,6 +6,7 @@
   import { supabase } from '../lib/supabase';
   import { activeEdition, callFunction, myRegistration, type Registration } from '../lib/data';
   import { buildQuestions, validateAnswers, type Question } from '../lib/core/form.ts';
+  import { passwordProblem } from '../lib/auth';
 
   let name = $state(auth.profile?.name ?? '');
   let reg = $state<Registration | null>(null);
@@ -17,6 +18,10 @@
   let confirmDelete = $state(false);
   let deleting = $state(false);
   let failed = $state<string | null>(null);
+  let pw = $state('');
+  let pw2 = $state('');
+  let pwMsg = $state<{ ok: boolean; text: string } | null>(null);
+  let pwSaving = $state(false);
 
   onMount(async () => {
     const ed = await activeEdition();
@@ -45,6 +50,28 @@
     if (p.error || r.error) { failed = 'Speichern hat nicht geklappt. Versuch es noch mal.'; return; }
     await refreshProfile();
     saved = true;
+  }
+
+  const PW_ERRORS: Record<string, string> = {
+    same_password: 'Das ist schon dein Passwort.',
+    weak_password: 'Zu schwach – nimm ein längeres Passwort.',
+    reauthentication_needed: 'Bitte logg dich einmal neu per Login-Link ein und versuch es dann noch mal.',
+  };
+
+  async function savePassword(e: SubmitEvent) {
+    e.preventDefault();
+    const problem = passwordProblem(pw, pw2);
+    if (problem) { pwMsg = { ok: false, text: problem }; return; }
+    pwSaving = true;
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    pwSaving = false;
+    if (error) {
+      pwMsg = { ok: false, text: PW_ERRORS[(error as { code?: string }).code ?? ''] ?? 'Speichern hat nicht geklappt.' };
+      return;
+    }
+    pw = '';
+    pw2 = '';
+    pwMsg = { ok: true, text: 'Passwort gespeichert. Du kannst dich jetzt auch mit Mail + Passwort einloggen.' };
   }
 
   async function deleteAccount() {
@@ -79,6 +106,17 @@
     {#if failed}<p class="err" role="alert">{failed}</p>{/if}
   </form>
 
+  <h2>Passwort</h2>
+  <p class="expl">Optional. Damit kannst du dich auch ohne Login-Link einloggen. Passwort vergessen? Einfach per Login-Link einloggen und hier ein neues festlegen.</p>
+  <form onsubmit={savePassword} novalidate>
+    <label class="label" for="pw">Neues Passwort</label>
+    <input id="pw" class="input" type="password" autocomplete="new-password" bind:value={pw} />
+    <label class="label pw2" for="pw2">Wiederholen</label>
+    <input id="pw2" class="input" type="password" autocomplete="new-password" bind:value={pw2} />
+    <button class="btn save" type="submit" disabled={pwSaving}>{pwSaving ? 'Speichert …' : 'Passwort speichern'}</button>
+    {#if pwMsg}<p class={pwMsg.ok ? 'notice' : 'err'} role="status">{pwMsg.text}</p>{/if}
+  </form>
+
   <h2>Account löschen</h2>
   {#if !confirmDelete}
     <button class="btn btn-o del" onclick={() => (confirmDelete = true)}>Account löschen</button>
@@ -93,6 +131,8 @@
 
 <style>
   form { max-width: 560px; }
+  .expl { font-size: 14px; max-width: 560px; margin: 0 0 12px; }
+  .pw2 { margin-top: 14px; }
   .mail { font-size: 14px; opacity: .7; margin: 8px 0 0; }
   .save { margin-top: 26px; }
   .notice { margin-top: 14px; }

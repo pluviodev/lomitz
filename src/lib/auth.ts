@@ -32,3 +32,10 @@ export function readHashSession(
   if (p.has('error') || p.has('error_code')) return { kind: 'error' };
   return null;
 }
+
+/** Prüfung beim Festlegen eines Passworts; null = in Ordnung. */
+export function passwordProblem(pw: string, repeat: string): string | null {
+  if (pw.length < 8) return 'Mindestens 8 Zeichen';
+  if (pw !== repeat) return 'Die beiden Passwörter sind nicht gleich';
+  return null;
+}
