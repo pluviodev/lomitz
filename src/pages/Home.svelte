@@ -10,6 +10,8 @@
   import { amountFor, formatEuro, paymentReference } from '../lib/core/money.ts';
   import { cancelFeeApplies } from '../lib/core/deadlines.ts';
   import { STATUS_LABEL } from '../lib/core/types.ts';
+  import { loadInterest, loadPool } from '../lib/data';
+  import { gameTitle, type Interest, type PoolGame } from '../lib/core/games.ts';
 
   const name = $derived(auth.profile?.name ?? '');
   let edition = $state<Edition | null>(null);
@@ -18,6 +20,8 @@
   let unreachable = $state(false);
   let confirmCancel = $state(false);
   let cancelling = $state(false);
+  let mine = $state<PoolGame[]>([]);
+  let interest = $state<Interest[]>([]);
 
   onMount(load);
 
@@ -25,6 +29,9 @@
     try {
       edition = await activeEdition();
       reg = await myRegistration(edition.id);
+      const pool = await loadPool(edition.id);
+      mine = pool.filter((g) => g.owner_id === auth.profile?.id);
+      interest = await loadInterest(mine.map((g) => g.id));
     } catch {
       unreachable = true;
     }
@@ -40,6 +47,12 @@
     confirmCancel = false;
     if (!error) reg = data as Registration;
   }
+
+  async function removeGame(id: string) {
+    await supabase.from('brought_games').delete().eq('id', id);
+    mine = mine.filter((g) => g.id !== id);
+  }
+  const playCount = (id: string) => interest.filter((i) => i.brought_game_id === id && i.kind === 'play').length;
 
   const amount = $derived(reg && edition ? Number(reg.amount ?? amountFor(reg.price_category, edition)) : 0);
   const feeApplies = $derived(edition ? cancelFeeApplies(new Date(), edition) : false);
@@ -100,7 +113,23 @@
       </section>
       <section class="cell">
         <div class="lab">Deine Spiele</div>
-        <p>Bald trägst du hier ein, welche Spiele du mitbringst.</p>
+        <div class="mg">
+          {#each mine as g (g.id)}
+            <div>
+              <b>{gameTitle(g)}</b>
+              <span>
+                {playCount(g.id) ? `${playCount(g.id)} wollen spielen · ` : ''}
+                {#if !g.bgg_id}<a href={`#/spiele/verknuepfen/${g.id}`}>mit BGG verknüpfen</a> · {/if}
+                <button class="lnk" onclick={() => removeGame(g.id)}>entfernen</button>
+              </span>
+            </div>
+          {:else}
+            <p>Noch keine Spiele eingetragen.</p>
+          {/each}
+        </div>
+        {#if reg && reg.status !== 'cancelled'}
+          <a class="add" href="#/spiele/neu">+ Spiel eintragen</a>
+        {/if}
       </section>
     </div>
   {/if}
@@ -121,6 +150,12 @@
   .cancel { margin-top: 18px; width: auto; padding: 10px 18px; }
   .confirm { margin-top: 18px; display: grid; gap: 10px; }
   .confirm p { margin: 0; }
+  .mg { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .mg > div { border-top: 4px solid var(--ink); padding-top: 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .mg b { font-weight: 800; font-size: 17px; }
+  .mg span { font-size: 13px; opacity: .75; }
+  .lnk { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+  .add { display: block; margin-top: 14px; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
   @media (min-width: 700px) {
     .head { height: 210px; padding: 0 40px 26px; }
     .grid { grid-template-columns: 1.2fr 1fr; }
