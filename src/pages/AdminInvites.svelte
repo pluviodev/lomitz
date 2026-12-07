@@ -1,0 +1,113 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import Nav from '../components/Nav.svelte';
+  import { supabase } from '../lib/supabase';
+  import { activeEdition, type Edition } from '../lib/data';
+  import { newInviteCode } from '../lib/core/invite.ts';
+
+  type Invite = { id: string; code: string; label: string; kind: 'returning' | 'normal'; max_uses: number | null; use_count: number; disabled: boolean };
+
+  let edition = $state<Edition | null>(null);
+  let invites = $state<Invite[]>([]);
+  let label = $state('');
+  let kind = $state<'returning' | 'normal'>('normal');
+  let maxUses = $state('');
+  let copied = $state<string | null>(null);
+  let failed = $state<string | null>(null);
+
+  const base = location.origin + location.pathname;
+  const linkOf = (c: string) => `${base}#/einladung/${c}`;
+
+  onMount(async () => {
+    edition = await activeEdition();
+    await load();
+  });
+
+  async function load() {
+    const { data } = await supabase.from('invites').select('id, code, label, kind, max_uses, use_count, disabled')
+      .eq('edition_id', edition!.id).order('created_at', { ascending: false });
+    invites = (data ?? []) as Invite[];
+  }
+
+  async function create(e: SubmitEvent) {
+    e.preventDefault();
+    failed = null;
+    const n = maxUses.trim() === '' ? null : Math.max(1, Math.floor(Number(maxUses)));
+    const { error } = await supabase.from('invites').insert({
+      edition_id: edition!.id, code: newInviteCode(), label: label.trim() || 'Einladung', kind, max_uses: n,
+    });
+    if (error) { failed = 'Anlegen hat nicht geklappt.'; return; }
+    label = '';
+    maxUses = '';
+    await load();
+  }
+
+  async function toggle(i: Invite) {
+    await supabase.from('invites').update({ disabled: !i.disabled }).eq('id', i.id);
+    await load();
+  }
+
+  async function copy(i: Invite) {
+    await navigator.clipboard.writeText(linkOf(i.code));
+    copied = i.id;
+    setTimeout(() => (copied = null), 1500);
+  }
+</script>
+
+<Nav active="admin-invites" />
+<main class="page">
+  <h1 class="h-display">Einladungen</h1>
+  <form class="new" onsubmit={create}>
+    <div>
+      <label class="label" for="lbl">Bezeichnung</label>
+      <input id="lbl" class="input" placeholder="z. B. Stammgäste 2026" bind:value={label} />
+    </div>
+    <div>
+      <span class="label">Typ</span>
+      <div class="seg">
+        <label class:on={kind === 'returning'}><input type="radio" bind:group={kind} value="returning" />Stammgast</label>
+        <label class:on={kind === 'normal'}><input type="radio" bind:group={kind} value="normal" />Normal</label>
+      </div>
+    </div>
+    <div>
+      <label class="label" for="max">Max. Anmeldungen</label>
+      <input id="max" class="input" inputmode="numeric" placeholder="unbegrenzt" bind:value={maxUses} />
+    </div>
+    <button class="btn" type="submit">Link anlegen</button>
+  </form>
+  {#if failed}<p class="err">{failed}</p>{/if}
+
+  <h2>Links</h2>
+  {#each invites as i (i.id)}
+    <div class="inv" class:off={i.disabled}>
+      <div class="top">
+        <b>{i.label}</b>
+        <span class="tag" class:lime={i.kind === 'returning'}>{i.kind === 'returning' ? 'Stammgast' : 'Normal'}</span>
+        {#if i.disabled}<span class="tag">gesperrt</span>{/if}
+      </div>
+      <code>{linkOf(i.code)}</code>
+      <div class="bottom">
+        <span>Genutzt: {i.use_count}{i.max_uses !== null ? ` von ${i.max_uses}` : ''}</span>
+        <button class="lnk" onclick={() => copy(i)}>{copied === i.id ? 'Kopiert ✓' : 'Link kopieren'}</button>
+        <button class="lnk" onclick={() => toggle(i)}>{i.disabled ? 'Entsperren' : 'Sperren'}</button>
+      </div>
+    </div>
+  {:else}
+    <p>Noch keine Links.</p>
+  {/each}
+</main>
+
+<style>
+  .new { display: grid; gap: 14px; max-width: 560px; }
+  .seg { display: flex; }
+  .seg label { flex: 1; text-align: center; border: 2.5px solid var(--ink); padding: 10px; font-weight: 800; cursor: pointer; }
+  .seg label + label { border-left: 0; }
+  .seg label.on { background: var(--ink); color: #fff; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .inv { border-top: 4px solid var(--ink); padding: 12px 0 14px; }
+  .inv.off { opacity: .55; }
+  .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  code { display: block; font-size: 13px; margin: 6px 0; word-break: break-all; }
+  .bottom { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .lnk { background: none; border: 0; padding: 0; font-weight: 800; text-decoration: underline; cursor: pointer; }
+</style>
