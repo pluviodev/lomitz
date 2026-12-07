@@ -1,27 +1,130 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import headImg from '../../assets/fotos/spielabend-verwaschen.jpg';
-  import { auth } from '../lib/session.svelte';
   import Nav from '../components/Nav.svelte';
+  import Unreachable from '../components/Unreachable.svelte';
+  import { auth } from '../lib/session.svelte';
+  import { supabase } from '../lib/supabase';
+  import { activeEdition, myRegistration, type Edition, type Registration } from '../lib/data';
+  import { formatDateRange, formatDateTime } from '../lib/core/dates.ts';
+  import { amountFor, formatEuro, paymentReference } from '../lib/core/money.ts';
+  import { cancelFeeApplies } from '../lib/core/deadlines.ts';
+  import { STATUS_LABEL } from '../lib/core/types.ts';
 
   const name = $derived(auth.profile?.name ?? '');
+  let edition = $state<Edition | null>(null);
+  let reg = $state<Registration | null>(null);
+  let loading = $state(true);
+  let unreachable = $state(false);
+  let confirmCancel = $state(false);
+  let cancelling = $state(false);
+
+  onMount(load);
+
+  async function load() {
+    try {
+      edition = await activeEdition();
+      reg = await myRegistration(edition.id);
+    } catch {
+      unreachable = true;
+    }
+    loading = false;
+  }
+
+  async function cancel() {
+    if (!reg) return;
+    cancelling = true;
+    const { data, error } = await supabase.from('registrations').update({ status: 'cancelled' })
+      .eq('id', reg.id).select('*').single();
+    cancelling = false;
+    confirmCancel = false;
+    if (!error) reg = data as Registration;
+  }
+
+  const amount = $derived(reg && edition ? Number(reg.amount ?? amountFor(reg.price_category, edition)) : 0);
+  const feeApplies = $derived(edition ? cancelFeeApplies(new Date(), edition) : false);
 </script>
 
-<Nav active="home" />
-<header class="head" style={`background-image:url(${headImg})`}>
-  <h1 class="h-display">Moin{name ? ` ${name.split(' ')[0]}` : ''}!</h1>
-</header>
-<section class="cell">
-  <div class="lab">Dein Lomitz</div>
-  <p>Hier siehst du bald deinen Anmeldestatus, den Beitrag und deine Spiele.</p>
-</section>
+{#if unreachable}
+  <Unreachable />
+{:else}
+  <Nav active="home" />
+  <header class="head" style={`background-image:url(${headImg})`}>
+    <h1 class="h-display">Moin{name ? ` ${name.split(' ')[0]}` : ''}!</h1>
+  </header>
+
+  {#if !loading && edition}
+    <div class="grid">
+      <section class="cell">
+        <div class="lab">Dein Status</div>
+        {#if !reg}
+          <p>Für {edition.title} bist du noch nicht angemeldet. Die Anmeldung läuft über einen Einladungslink der Orga.</p>
+        {:else}
+          <div class="st" class:off={reg.status === 'cancelled'}>{STATUS_LABEL[reg.status]}</div>
+          {#if reg.status === 'registered'}<p class="hint">Die Orga meldet sich bald, ob du dabei bist.</p>{/if}
+          {#if reg.status === 'waitlist'}<p class="hint">Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.</p>{/if}
+          <div class="rows">
+            <div class="row"><span>Zeitraum</span><b>{formatDateRange(edition.starts_on, edition.ends_on)}</b></div>
+            <div class="row"><span>Beitrag</span><b>{formatEuro(amount)}</b></div>
+            {#if reg.status === 'confirmed'}
+              <div class="row"><span>Bezahlt</span><b>{reg.paid ? 'ja' : 'noch offen'}</b></div>
+            {/if}
+            <div class="row"><span>Angemeldet am</span><b>{formatDateTime(reg.registered_at)}</b></div>
+          </div>
+          {#if reg.status === 'confirmed' && !reg.paid}
+            <div class="pay">
+              {#if edition.bank_iban}
+                <b>Überweisung:</b> {edition.bank_recipient} · {edition.bank_iban}<br />
+              {:else}
+                <b>Überweisung:</b> Die Kontodaten trägt die Orga noch ein.<br />
+              {/if}
+              Betrag: <b>{formatEuro(amount)}</b><br />
+              Verwendungszweck: <b>{paymentReference(edition.payment_reference_pattern, name, edition)}</b>
+            </div>
+          {/if}
+          {#if reg.status !== 'cancelled'}
+            {#if !confirmCancel}
+              <button class="btn btn-o cancel" onclick={() => (confirmCancel = true)}>Absagen</button>
+            {:else}
+              <div class="confirm">
+                <p><b>Wirklich absagen?</b> Dein Platz geht an die nächste Person auf der Warteliste.</p>
+                {#if feeApplies}
+                  <p class="notice">Der Stichtag ({edition.cancel_fee_after?.split('-').reverse().join('.')}) ist vorbei: Wer jetzt ohne Ersatzperson absagt, beteiligt sich an den schon angefallenen Kosten.</p>
+                {/if}
+                <button class="btn" onclick={cancel} disabled={cancelling}>Ja, absagen</button>
+                <button class="btn btn-o" onclick={() => (confirmCancel = false)}>Doch nicht</button>
+              </div>
+            {/if}
+          {/if}
+        {/if}
+      </section>
+      <section class="cell">
+        <div class="lab">Deine Spiele</div>
+        <p>Bald trägst du hier ein, welche Spiele du mitbringst.</p>
+      </section>
+    </div>
+  {/if}
+{/if}
 
 <style>
   .head { height: 170px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 0 16px 20px; }
   h1 { font-size: clamp(40px, 11vw, 64px); background: var(--lime); padding: 6px 14px 2px; display: inline-block; }
+  .grid { display: grid; }
   .cell { padding: 24px 16px; border-bottom: 2px solid var(--ink); }
   .lab { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
+  .st { display: inline-block; margin-top: 8px; background: var(--lime); font-weight: 900; font-size: 26px; text-transform: uppercase; padding: 4px 12px; }
+  .st.off { background: transparent; box-shadow: inset 0 0 0 2.5px var(--ink); }
+  .hint { margin: 10px 0 0; font-size: 14px; }
+  .rows { margin-top: 14px; }
+  .pay { background: var(--ink); color: #fff; padding: 14px 16px; margin-top: 14px; font-size: 14px; line-height: 1.6; border-radius: 4px; }
+  .pay b { color: var(--lime); }
+  .cancel { margin-top: 18px; width: auto; padding: 10px 18px; }
+  .confirm { margin-top: 18px; display: grid; gap: 10px; }
+  .confirm p { margin: 0; }
   @media (min-width: 700px) {
     .head { height: 210px; padding: 0 40px 26px; }
+    .grid { grid-template-columns: 1.2fr 1fr; }
     .cell { padding: 26px 40px; }
+    .cell + .cell { border-left: 2px solid var(--ink); }
   }
 </style>
