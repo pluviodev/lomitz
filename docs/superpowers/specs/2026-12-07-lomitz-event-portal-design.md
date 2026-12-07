@@ -72,6 +72,7 @@ Rollen gelten global, also über die Jahre hinweg. Den ersten Admin trägt jh be
 
 - **Richtung:** angelehnt an SPIEL Essen (eine Signalfarbe, sehr fette Schrift, große Bildfläche), aber eigenständig.
 - **Farben:** Wendland-Grün `#CFE84A` (Signal), Waldgrün `#17352A` (Schrift, Navigation, Knöpfe), Weiß für Inhaltsflächen.
+- **Logo:** Wortmarke LOMITZ in Outfit 900, das **O ist ein Würfel** (Fünf), das **I eine Mensch-ärgere-dich-nicht-Figur** (jh 07.12.). Komponente `src/components/Logo.svelte`, Favicon = Würfel.
 - **Schrift:** Outfit (800/900 für Überschriften in Großbuchstaben, 400–600 für Text), selbst gehostet.
 - **Fotos:** eigene Fotos im **Duoton** Waldgrün → Wendland-Grün.
   - Portal: LOMIZIL-Außenansicht.

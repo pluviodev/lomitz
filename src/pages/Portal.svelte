@@ -6,6 +6,7 @@
   import { NEUTRAL_LOGIN_MSG, loginErrorKind } from '../lib/auth';
   import { auth } from '../lib/session.svelte';
   import Unreachable from '../components/Unreachable.svelte';
+  import Logo from '../components/Logo.svelte';
 
   type Info = { title: string; starts_on: string; ends_on: string; location: string };
   let info = $state<Info | null>(null);
@@ -39,7 +40,7 @@
 {:else}
   <main class="portal" style={`background-image:url(${portalImg})`}>
     <div class="box">
-      <h1 class="h-display">{#if info}{info.title}{:else}Lomitz{/if}</h1>
+      <h1 class="h-display" aria-label={info?.title ?? 'Lomitz'}><Logo />{#if info}<br />{info.starts_on.slice(0, 4)}{/if}</h1>
       {#if info}
         <p class="sub">Spielewochenende<br />{formatDateRange(info.starts_on, info.ends_on)} · {info.location}</p>
       {/if}
