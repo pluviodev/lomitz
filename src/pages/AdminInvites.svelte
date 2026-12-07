@@ -14,6 +14,7 @@
   let maxUses = $state('');
   let copied = $state<string | null>(null);
   let failed = $state<string | null>(null);
+  let confirmDel = $state<string | null>(null);
 
   const KIND_LABEL = { orga: 'Orga-Team', returning: 'Stammgast', normal: 'Normal' } as const;
   const base = location.origin + location.pathname;
@@ -45,6 +46,13 @@
 
   async function toggle(i: Invite) {
     await supabase.from('invites').update({ disabled: !i.disabled }).eq('id', i.id);
+    await load();
+  }
+
+  async function remove(i: Invite) {
+    const { error } = await supabase.from('invites').delete().eq('id', i.id);
+    confirmDel = null;
+    if (error) { failed = 'Löschen hat nicht geklappt.'; return; }
     await load();
   }
 
@@ -92,7 +100,15 @@
         <span>Genutzt: {i.use_count}{i.max_uses !== null ? ` von ${i.max_uses}` : ''}</span>
         <button class="lnk" onclick={() => copy(i)}>{copied === i.id ? 'Kopiert ✓' : 'Link kopieren'}</button>
         <button class="lnk" onclick={() => toggle(i)}>{i.disabled ? 'Entsperren' : 'Sperren'}</button>
+        <button class="lnk" onclick={() => (confirmDel = i.id)}>Löschen</button>
       </div>
+      {#if confirmDel === i.id}
+        <div class="really">
+          <span>Link „{i.label}“ löschen?{i.use_count ? ' Wer sich darüber angemeldet hat, bleibt angemeldet.' : ''}</span>
+          <button class="lnk" onclick={() => remove(i)}>Ja, löschen</button>
+          <button class="lnk" onclick={() => (confirmDel = null)}>Abbrechen</button>
+        </div>
+      {/if}
     </div>
   {:else}
     <p>Noch keine Links.</p>
@@ -111,5 +127,6 @@
   .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   code { display: block; font-size: 13px; margin: 6px 0; word-break: break-all; }
   .bottom { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .really { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding: 8px 10px; background: rgba(207, 232, 74, .35); font-size: 14px; font-weight: 600; }
   .lnk { background: none; border: 0; padding: 0; font-weight: 800; text-decoration: underline; cursor: pointer; }
 </style>

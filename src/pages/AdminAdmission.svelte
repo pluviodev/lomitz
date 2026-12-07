@@ -13,6 +13,7 @@
   let regs = $state<Row[]>([]);
   let busy = $state<string | null>(null);
   let message = $state<string | null>(null);
+  let confirmDel = $state<string | null>(null);
 
   onMount(async () => {
     edition = await activeEdition();
@@ -28,6 +29,13 @@
   const cancelled = $derived(regs.filter((r) => r.status === 'cancelled'));
   const free = $derived(edition ? freeSeats(regs, edition) : 0);
   const suggestion = $derived(edition ? nextFromWaitlist(regs, edition) : null);
+
+  async function removeReg(r: Row) {
+    const { error } = await supabase.from('registrations').delete().eq('id', r.id);
+    confirmDel = null;
+    message = error ? 'Löschen hat nicht geklappt.' : `Anmeldung von ${r.profiles.name} gelöscht.`;
+    await load();
+  }
 
   async function setStatus(r: Row, status: Exclude<RegStatus, 'cancelled'>) {
     busy = r.id;
@@ -71,7 +79,15 @@
           {#if r.status !== 'registered'}
             <button class="lnk" disabled={busy === r.id} onclick={() => setStatus(r, 'registered')}>zurücksetzen</button>
           {/if}
+          <button class="lnk" onclick={() => (confirmDel = r.id)}>löschen</button>
         </div>
+        {#if confirmDel === r.id}
+          <div class="really">
+            <span>Anmeldung von {r.profiles.name} löschen? Eingetragene Spiele fallen mit weg, der Account bleibt.</span>
+            <button class="lnk" onclick={() => removeReg(r)}>Ja, löschen</button>
+            <button class="lnk" onclick={() => (confirmDel = null)}>Abbrechen</button>
+          </div>
+        {/if}
       </div>
     {:else}
       <p>Noch keine Anmeldungen.</p>
@@ -80,7 +96,17 @@
     {#if cancelled.length}
       <h2>Abgesagt</h2>
       {#each cancelled as r (r.id)}
-        <div class="reg off"><b>{r.profiles.name}</b> <span class="meta">abgesagt {r.cancelled_at ? formatDateTime(r.cancelled_at) : ''}</span></div>
+        <div class="reg off">
+          <b>{r.profiles.name}</b> <span class="meta">abgesagt {r.cancelled_at ? formatDateTime(r.cancelled_at) : ''}</span>
+          <button class="lnk" onclick={() => (confirmDel = r.id)}>löschen</button>
+          {#if confirmDel === r.id}
+            <div class="really">
+              <span>Anmeldung von {r.profiles.name} löschen?</span>
+              <button class="lnk" onclick={() => removeReg(r)}>Ja, löschen</button>
+              <button class="lnk" onclick={() => (confirmDel = null)}>Abbrechen</button>
+            </div>
+          {/if}
+        </div>
       {/each}
     {/if}
   {/if}
@@ -98,4 +124,5 @@
   .acts .btn { width: auto; padding: 9px 14px; font-size: 12px; }
   .lnk { background: none; border: 0; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 13px; }
   .tag { margin-left: 6px; }
+  .really { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding: 8px 10px; background: rgba(207, 232, 74, .35); font-size: 14px; font-weight: 600; }
 </style>

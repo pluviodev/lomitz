@@ -151,6 +151,21 @@ describe('Admin', () => {
   });
 });
 
+describe('Löschen', () => {
+  it('Teilnehmer und Helfer können Anmeldungen nicht löschen', async () => {
+    const a = await users.participant.client.from('registrations').delete().eq('id', regs.participant).select('id');
+    const b = await users.helper.client.from('registrations').delete().eq('id', regs.participant).select('id');
+    expect(a.data ?? []).toHaveLength(0);
+    expect(b.data ?? []).toHaveLength(0);
+  });
+  it('Admin kann Einladungslinks löschen', async () => {
+    const { data: inv } = await service.from('invites')
+      .insert({ edition_id: editionId, code: `rlsdel${stamp}`, label: 'weg', kind: 'normal' }).select('id').single();
+    const { data } = await users.admin.client.from('invites').delete().eq('id', inv!.id).select('id');
+    expect(data).toHaveLength(1);
+  });
+});
+
 describe('Anmelde-Funktion', () => {
   it('ist für angemeldete Nutzer gesperrt', async () => {
     const { error } = await users.admin.client.rpc('register_participant', {
@@ -171,5 +186,15 @@ describe('Sichten und Absage', () => {
     expect(error).toBeNull();
     expect(data?.status).toBe('cancelled');
     expect(data?.cancelled_at).not.toBeNull();
+  });
+});
+
+describe('Admin löscht Anmeldung', () => {
+  it('Anmeldung weg, Account bleibt', async () => {
+    const { data, error } = await users.admin.client.from('registrations').delete().eq('id', regs.helper).select('id');
+    expect(error).toBeNull();
+    expect(data).toHaveLength(1);
+    const { data: prof } = await service.from('profiles').select('id').eq('id', users.helper.id);
+    expect(prof).toHaveLength(1);
   });
 });
