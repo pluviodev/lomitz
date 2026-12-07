@@ -1,5 +1,30 @@
 <script lang="ts">
-  const title = 'Lomitz';
+  import { onMount } from 'svelte';
+  import { auth, initAuth } from './lib/session.svelte';
+  import { parseRoute, type Route } from './lib/router';
+  import Portal from './pages/Portal.svelte';
+  import NotFound from './pages/NotFound.svelte';
+
+  let route = $state<Route>(parseRoute(location.hash));
+
+  onMount(() => {
+    initAuth();
+    const onHash = () => (route = parseRoute(location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
 </script>
 
-<h1>{title}</h1>
+{#if !auth.ready}
+  <div class="boot" aria-busy="true"></div>
+{:else if !auth.session}
+  <Portal />
+{:else if route.name === 'notfound'}
+  <NotFound />
+{:else}
+  <p>Eingeloggt.</p>
+{/if}
+
+<style>
+  .boot { min-height: 100vh; background: var(--lime); }
+</style>
