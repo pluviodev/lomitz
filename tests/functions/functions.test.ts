@@ -154,3 +154,23 @@ describe('delete-account', () => {
     expect(data).toEqual([]);
   });
 });
+
+describe('bgg', () => {
+  it('ohne Login → 401', async () => {
+    expect((await fn('bgg', { action: 'status' })).status).toBe(401);
+  });
+  it('mit Login: status; ohne Token 503, mit Token echte Daten', async () => {
+    const token = await login(mail('admin'), 'admin');
+    const st = await fn('bgg', { action: 'status' }, token);
+    expect(typeof st.body.available).toBe('boolean');
+    const r = await fn('bgg', { action: 'thing', bgg_id: 13 }, token);
+    if (!st.body.available) {
+      expect(r.status).toBe(503);
+    } else {
+      expect(r.body.game.name.toUpperCase()).toContain('CATAN');
+      expect(r.body.game.min_players).toBe(3);
+      const s = await fn('bgg', { action: 'search', q: 'Cascadia' }, token);
+      expect(s.body.hits.length).toBeGreaterThan(0);
+    }
+  });
+});

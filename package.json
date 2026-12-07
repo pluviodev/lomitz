@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:rls": "vitest run --config vitest.rls.config.ts",
     "smoke": "node tools/smoke.mjs",
-    "deploy:functions": "supabase functions deploy register set-status delete-account --no-verify-jwt --use-api --yes"
+    "deploy:functions": "supabase functions deploy register set-status delete-account bgg --no-verify-jwt --use-api --yes"
   },
   "dependencies": {
     "@fontsource/outfit": "^5.3.1",
