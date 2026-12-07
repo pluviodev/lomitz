@@ -5,6 +5,7 @@
   import Portal from './pages/Portal.svelte';
   import NotFound from './pages/NotFound.svelte';
   import Home from './pages/Home.svelte';
+  import Invite from './pages/Invite.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -18,6 +19,8 @@
 
 {#if !auth.ready}
   <div class="boot" aria-busy="true"></div>
+{:else if route.name === 'invite'}
+  <Invite code={route.code} />
 {:else if !auth.session}
   <Portal />
 {:else if route.name === 'home'}

@@ -1,6 +1,7 @@
 // Aufruf: node tools/smoke.mjs <url> [erwarteter Text]
 // Lädt die Seite headless, sammelt Konsolenfehler, prüft Text. Exit 0 = ok.
 // SMOKE_SHOT=pfad.png → Screenshot; SMOKE_MOBILE=1 → Handy-Emulation (390×844).
+// SMOKE_EVAL=datei.js → Skript nach dem Laden ausführen (z. B. Formular ausfüllen), danach erneut SMOKE_WAIT ms warten.
 // SMOKE_PRELOAD=datei.js → Skript läuft vor der Seite (z. B. Test-Sitzung in localStorage).
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -60,6 +61,10 @@ if (process.env.SMOKE_MOBILE) {
 }
 await send('Page.navigate', { url });
 await sleep(Number(process.env.SMOKE_WAIT ?? 4000));
+if (process.env.SMOKE_EVAL) {
+  await send('Runtime.evaluate', { expression: readFileSync(process.env.SMOKE_EVAL, 'utf8'), awaitPromise: true });
+  await sleep(Number(process.env.SMOKE_WAIT ?? 4000));
+}
 const res = await send('Runtime.evaluate', { expression: 'document.body.innerText', returnByValue: true });
 const text = res?.result?.value ?? '';
 if (process.env.SMOKE_SHOT) {
