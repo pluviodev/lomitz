@@ -98,3 +98,43 @@ describe('register', () => {
     expect(r.body).toEqual({ status: 'already' });
   });
 });
+
+describe('set-status', () => {
+  it('Teilnehmer darf nicht', async () => {
+    const token = await login(mail('a'), 'participant');
+    const { data: reg } = await service.from('registrations').select('id').eq('profile_id', (await profileId(mail('a')))!).single();
+    const r = await fn('set-status', { registration_id: reg!.id, status: 'confirmed' }, token);
+    expect(r.status).toBe(403);
+  });
+  it('Admin sagt zu → Status, Mail protokolliert (Testadresse), freie Plätze', async () => {
+    const token = await login(mail('admin'), 'admin');
+    const { data: reg } = await service.from('registrations').select('id').eq('profile_id', (await profileId(mail('a')))!).single();
+    const r = await fn('set-status', { registration_id: reg!.id, status: 'confirmed' }, token);
+    expect(r.body).toMatchObject({ ok: true, mail: 'skipped' });
+    expect(typeof r.body.free).toBe('number');
+    const { data: after } = await service.from('registrations').select('status').eq('id', reg!.id).single();
+    expect(after!.status).toBe('confirmed');
+    const { data: log } = await service.from('mail_log').select('kind, error').eq('to_profile_id', (await profileId(mail('a')))!);
+    expect(log!.map((l) => l.kind).sort()).toEqual(['confirmed', 'registered']);
+  });
+  it('ungültiger Status → 400', async () => {
+    const token = await login(mail('admin'), 'admin');
+    const r = await fn('set-status', { registration_id: 'x', status: 'cancelled' }, token);
+    expect(r.status).toBe(400);
+  });
+});
+
+describe('delete-account', () => {
+  it('ohne Login → 401', async () => {
+    expect((await fn('delete-account', {})).status).toBe(401);
+  });
+  it('löscht eigenen Account samt Anmeldung', async () => {
+    const id = (await profileId(mail('a')))!;
+    const token = await login(mail('a'), 'participant');
+    await service.from('mail_log').delete().eq('to_profile_id', id);
+    expect((await fn('delete-account', {}, token)).body).toEqual({ ok: true });
+    expect(await profileId(mail('a'))).toBeNull();
+    const { data } = await service.from('registrations').select('id').eq('profile_id', id);
+    expect(data).toEqual([]);
+  });
+});
