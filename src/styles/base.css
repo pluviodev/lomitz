@@ -12,3 +12,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn-o { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
 .btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+.page { padding: 24px 16px 48px; max-width: 980px; margin: 0 auto; }
+.page h1 { font-size: clamp(36px, 9vw, 56px); margin-bottom: 20px; }
+.page h2 { font-weight: 900; text-transform: uppercase; font-size: 20px; margin: 32px 0 10px; }
+.notice { border-left: 4px solid var(--ink); padding: 8px 12px; background: rgba(207, 232, 74, .35); font-weight: 600; font-size: 14px; }
+.err { color: #9b1c1c; font-size: 13px; font-weight: 600; margin: 4px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border: 2px solid var(--ink); border-radius: 3px; }
+.tag.lime { background: var(--lime); }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.row b { font-weight: 800; text-align: right; }
+@media (min-width: 700px) { .page { padding: 32px 40px 64px; } }

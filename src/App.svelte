@@ -20,10 +20,10 @@
   <div class="boot" aria-busy="true"></div>
 {:else if !auth.session}
   <Portal />
-{:else if route.name === 'notfound'}
-  <NotFound />
-{:else}
+{:else if route.name === 'home'}
   <Home />
+{:else}
+  <NotFound />
 {/if}
 
 <style>

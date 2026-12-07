@@ -1,19 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import headImg from '../../assets/fotos/spielabend-verwaschen.jpg';
-  import { supabase } from '../lib/supabase';
   import { auth } from '../lib/session.svelte';
   import Nav from '../components/Nav.svelte';
 
-  let name = $state('');
-
-  onMount(async () => {
-    const { data } = await supabase.from('profiles').select('name').eq('id', auth.session!.user.id).maybeSingle();
-    name = data?.name ?? '';
-  });
+  const name = $derived(auth.profile?.name ?? '');
 </script>
 
-<Nav {name} active="home" />
+<Nav active="home" />
 <header class="head" style={`background-image:url(${headImg})`}>
   <h1 class="h-display">Moin{name ? ` ${name.split(' ')[0]}` : ''}!</h1>
 </header>
