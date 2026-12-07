@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginErrorKind, readTokenHash } from './auth';
+import { loginErrorKind, readHashSession, readTokenHash } from './auth';
 
 describe('readTokenHash', () => {
   it('liest token_hash und type', () => {
@@ -24,5 +24,21 @@ describe('loginErrorKind', () => {
   it('unbekannte Mail, Rate-Limit usw. → neutral', () => {
     expect(loginErrorKind({ name: 'AuthApiError', status: 422 })).toBe('neutral');
     expect(loginErrorKind({ name: 'AuthApiError', status: 429 })).toBe('neutral');
+  });
+});
+
+describe('readHashSession (Standard-Mail von Supabase)', () => {
+  it('liest Tokens aus dem Hash', () => {
+    expect(readHashSession('#access_token=aaa&expires_in=3600&refresh_token=rrr&token_type=bearer&type=magiclink'))
+      .toEqual({ kind: 'session', accessToken: 'aaa', refreshToken: 'rrr' });
+  });
+  it('Fehler im Hash (abgelaufener Link)', () => {
+    expect(readHashSession('#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid'))
+      .toEqual({ kind: 'error' });
+  });
+  it('normale Routen → null', () => {
+    expect(readHashSession('#/')).toBeNull();
+    expect(readHashSession('')).toBeNull();
+    expect(readHashSession('#/info')).toBeNull();
   });
 });

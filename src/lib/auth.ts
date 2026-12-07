@@ -18,3 +18,17 @@ export function loginErrorKind(err: { name?: string; status?: number } | null): 
   if (err.name === 'AuthRetryableFetchError' || !err.status || err.status >= 500) return 'unreachable';
   return 'neutral';
 }
+
+/** Standard-Mail von Supabase führt zurück mit #access_token=… oder #error=… (statt #/route). */
+export function readHashSession(
+  hash: string,
+): { kind: 'session'; accessToken: string; refreshToken: string } | { kind: 'error' } | null {
+  const raw = hash.replace(/^#/, '');
+  if (raw.startsWith('/') || raw === '') return null;
+  const p = new URLSearchParams(raw);
+  const accessToken = p.get('access_token');
+  const refreshToken = p.get('refresh_token');
+  if (accessToken && refreshToken) return { kind: 'session', accessToken, refreshToken };
+  if (p.has('error') || p.has('error_code')) return { kind: 'error' };
+  return null;
+}

@@ -9,7 +9,7 @@
   let route = $state<Route>(parseRoute(location.hash));
 
   onMount(() => {
-    initAuth();
+    initAuth().then(() => (route = parseRoute(location.hash)));
     const onHash = () => (route = parseRoute(location.hash));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
