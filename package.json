@@ -9,7 +9,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "test:rls": "vitest run --config vitest.rls.config.ts",
-    "smoke": "node tools/smoke.mjs"
+    "smoke": "node tools/smoke.mjs",
+    "deploy:functions": "supabase functions deploy register set-status delete-account --no-verify-jwt --use-api --yes"
   },
   "dependencies": {
     "@fontsource/outfit": "^5.3.1",
@@ -19,6 +20,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.11",
+    "supabase": "^3.5.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
