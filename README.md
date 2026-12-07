@@ -17,6 +17,11 @@ Admin- und Orga-Bereich.
     npm test                     # Logik-Tests
     npm run test:rls             # Zugriffsregeln (braucht .env.test.local mit Secret Key)
     npm run smoke -- <url> [text]
+    npm run deploy:functions     # Edge Functions (register, set-status, delete-account)
+    node --env-file=.env.test.local tools/e2e-invite.mjs [basis-url]          # Anmelde-Flow im Browser
+    node --env-file=.env.test.local tools/shot-as.mjs <rolle> <url> <png>     # Screenshot als Wegwerf-Nutzer
 
 Datenbank-Änderungen nur als neue Datei in `supabase/migrations/`, einspielen mit `npx supabase db push --remote`.
 Neue Tabellen dort ausdrücklich an `authenticated`/`service_role` granten (Supabase macht das nicht mehr automatisch).
+
+Mails: Gmail-SMTP über Function-Secrets `SMTP_USER`/`SMTP_PASS` (Port 465). Ohne Secrets wird nichts verschickt, `mail_log` vermerkt „SMTP nicht eingerichtet“. `@example.com` wird nie verschickt.
