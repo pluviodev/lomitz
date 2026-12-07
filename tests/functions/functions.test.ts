@@ -79,7 +79,7 @@ describe('register', () => {
   });
   it('gültig → Anmeldung angelegt, Stammgast, Betrag, keine echte Mail', async () => {
     const r = await fn('register', { action: 'submit', code, name: 'Test A', email: mail('a'), answers: { children: 'keins', notes: 'Laktose' } });
-    expect(r.body).toEqual({ status: 'ok', mail: 'skipped' });
+    expect(r.body).toEqual({ status: 'ok', confirmed: false, mail: 'skipped' });
     const id = await profileId(mail('a'));
     const { data: reg } = await service.from('registrations').select('status, is_returning, amount, answers').eq('profile_id', id!).single();
     expect(reg).toMatchObject({ status: 'registered', is_returning: true, answers: { children: 'keins', notes: 'Laktose', cooking: false } });
@@ -92,15 +92,18 @@ describe('register', () => {
     expect(r.body).toEqual({ status: 'invalid' });
     expect(await profileId(mail('b'))).toBeNull();
   });
-  it('Orga-Link markiert Anmeldung als Orga', async () => {
+  it('Orga-Link: sofort dabei, Zusage-Mail statt Eingangsbestätigung', async () => {
     const orgaCode = `fnorga${stamp}`;
     const { data: inv } = await service.from('invites')
       .insert({ edition_id: editionId, code: orgaCode, label: 'TEST ORGA', kind: 'orga' }).select('id').single();
     try {
       const r = await fn('register', { action: 'submit', code: orgaCode, name: 'Test Orga', email: mail('b'), answers: { children: 'keins' } });
-      expect(r.body.status).toBe('ok');
-      const { data: reg } = await service.from('registrations').select('is_orga, is_returning').eq('profile_id', (await profileId(mail('b')))!).single();
-      expect(reg).toEqual({ is_orga: true, is_returning: false });
+      expect(r.body).toEqual({ status: 'ok', confirmed: true, mail: 'skipped' });
+      const id = (await profileId(mail('b')))!;
+      const { data: reg } = await service.from('registrations').select('is_orga, is_returning, status').eq('profile_id', id).single();
+      expect(reg).toEqual({ is_orga: true, is_returning: false, status: 'confirmed' });
+      const { data: log } = await service.from('mail_log').select('kind').eq('to_profile_id', id);
+      expect(log!.map((l) => l.kind)).toEqual(['confirmed']);
     } finally {
       await service.from('invites').delete().eq('id', inv!.id);
     }
