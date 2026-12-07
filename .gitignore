@@ -1,0 +1,9 @@
+# Brainstorm-Mockups (lokal, enthalten Fremd-Screenshots + unverwaschene Fotos)
+.superpowers/
+# Original-Fotos mit erkennbaren Personen -> nie ins öffentliche Repo
+assets/fotos-original/
+node_modules/
+dist/
+.env
+.env.*
+supabase/.temp/
