@@ -6,6 +6,7 @@
   import NotFound from './pages/NotFound.svelte';
   import Home from './pages/Home.svelte';
   import Invite from './pages/Invite.svelte';
+  import MyDetails from './pages/MyDetails.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -25,6 +26,8 @@
   <Portal />
 {:else if route.name === 'home'}
   <Home />
+{:else if route.name === 'details'}
+  <MyDetails />
 {:else}
   <NotFound />
 {/if}
