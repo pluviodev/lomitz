@@ -15,3 +15,12 @@ describe('formatDateRange', () => {
     expect(formatDateRange('2027-03-11', '2027-03-11')).toBe('11. März 2027');
   });
 });
+
+import { formatDateTime } from './dates';
+
+describe('formatDateTime', () => {
+  it('Berliner Zeit, deutsch', () => {
+    expect(formatDateTime('2027-01-10T12:00:00Z')).toBe('10.01.2027, 13:00');
+    expect(formatDateTime('2027-07-10T12:00:00Z')).toBe('10.07.2027, 14:00');
+  });
+});
