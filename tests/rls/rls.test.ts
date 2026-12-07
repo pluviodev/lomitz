@@ -151,6 +151,45 @@ describe('Admin', () => {
   });
 });
 
+describe('Spiele', () => {
+  let gameId = '';
+  it('Teilnehmer trägt eigenes Spiel ein', async () => {
+    const { data, error } = await users.participant.client.from('brought_games')
+      .insert({ registration_id: regs.participant, free_name: 'Testspiel' }).select('id').single();
+    expect(error).toBeNull();
+    gameId = data!.id;
+  });
+  it('… aber nicht zu fremder Anmeldung', async () => {
+    const { error } = await users.participant.client.from('brought_games')
+      .insert({ registration_id: regs.helper, free_name: 'Fremd' });
+    expect(error?.code).toBe('42501');
+  });
+  it('Pool zeigt Spiel mit Namen, ohne Anmeldedetails', async () => {
+    const { data } = await users.helper.client.from('pool_games').select('*').eq('edition_id', editionId);
+    expect(data).toHaveLength(1);
+    expect(data![0]).toMatchObject({ id: gameId, owner_name: 'Test Teilnehmer', free_name: 'Testspiel' });
+    expect(Object.keys(data![0])).not.toContain('answers');
+  });
+  it('Interesse nur für sich selbst', async () => {
+    const ok = await users.helper.client.from('game_interest')
+      .insert({ brought_game_id: gameId, profile_id: users.helper.id, kind: 'play' });
+    expect(ok.error).toBeNull();
+    const bad = await users.helper.client.from('game_interest')
+      .insert({ brought_game_id: gameId, profile_id: users.participant.id, kind: 'play' });
+    expect(bad.error?.code).toBe('42501');
+    const { data } = await users.participant.client.from('pool_interest').select('name, kind').eq('brought_game_id', gameId);
+    expect(data).toEqual([{ name: 'Test helper', kind: 'play' }]);
+  });
+  it('fremdes Spiel nicht löschbar', async () => {
+    const { data } = await users.helper.client.from('brought_games').delete().eq('id', gameId).select('id');
+    expect(data ?? []).toHaveLength(0);
+  });
+  it('anonym sieht keinen Pool', async () => {
+    const { data } = await anon.from('pool_games').select('id');
+    expect(data ?? []).toHaveLength(0);
+  });
+});
+
 describe('Löschen', () => {
   it('Teilnehmer und Helfer können Anmeldungen nicht löschen', async () => {
     const a = await users.participant.client.from('registrations').delete().eq('id', regs.participant).select('id');
