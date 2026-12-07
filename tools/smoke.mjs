@@ -1,8 +1,9 @@
 // Aufruf: node tools/smoke.mjs <url> [erwarteter Text]
 // Lädt die Seite headless, sammelt Konsolenfehler, prüft Text. Exit 0 = ok.
 // SMOKE_SHOT=pfad.png → Screenshot; SMOKE_MOBILE=1 → Handy-Emulation (390×844).
+// SMOKE_PRELOAD=datei.js → Skript läuft vor der Seite (z. B. Test-Sitzung in localStorage).
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -51,6 +52,9 @@ const send = (method, params = {}) => new Promise((r) => {
 await send('Runtime.enable');
 await send('Log.enable');
 await send('Page.enable');
+if (process.env.SMOKE_PRELOAD) {
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(process.env.SMOKE_PRELOAD, 'utf8') });
+}
 if (process.env.SMOKE_MOBILE) {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 }

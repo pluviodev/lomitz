@@ -4,6 +4,7 @@
   import { parseRoute, type Route } from './lib/router';
   import Portal from './pages/Portal.svelte';
   import NotFound from './pages/NotFound.svelte';
+  import Home from './pages/Home.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -22,7 +23,7 @@
 {:else if route.name === 'notfound'}
   <NotFound />
 {:else}
-  <p>Eingeloggt.</p>
+  <Home />
 {/if}
 
 <style>
