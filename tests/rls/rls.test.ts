@@ -147,6 +147,15 @@ describe('Admin', () => {
   });
 });
 
+describe('Anmelde-Funktion', () => {
+  it('ist für angemeldete Nutzer gesperrt', async () => {
+    const { error } = await users.admin.client.rpc('register_participant', {
+      p_code: 'x'.repeat(12), p_profile: users.admin.id, p_answers: {}, p_price_category: 'regular', p_amount: 80,
+    });
+    expect(error?.code).toBe('42501');
+  });
+});
+
 describe('Sichten und Absage', () => {
   it('participants_public zeigt Zugesagte ohne Antworten', async () => {
     const { data } = await users.helper.client.from('participants_public').select('*').eq('edition_id', editionId);
