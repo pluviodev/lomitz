@@ -12,7 +12,7 @@
       <circle cx="27" cy="73" r="10" /><circle cx="73" cy="73" r="10" />
     </g>
   </svg><span aria-hidden="true">M</span><svg viewBox="0 0 64 100" aria-hidden="true">
-    <path fill="currentColor" d="M32 0a14 14 0 1 1 0 28a14 14 0 1 1 0-28zM18 27h28a4 4 0 0 1 0 8H43c0 5 4 8 6 13l8 38h3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4h3l8-38c2-5 6-8 6-13h-3a4 4 0 0 1 0-8z" />
+    <g fill="currentColor"><circle cx="32" cy="17" r="17" /><path d="M32 28C25 28 24 40 20 56C15 76 4 82 4 92Q4 100 14 100H50Q60 100 60 92C60 82 49 76 44 56C40 40 39 28 32 28z" /></g>
   </svg><span aria-hidden="true">TZ</span>
 </span>
 
