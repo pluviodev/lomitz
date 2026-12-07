@@ -88,7 +88,7 @@ Rollen gelten global, also über die Jahre hinweg. Den ersten Admin trägt jh be
 ### Aufbau
 - **Frontend:** Svelte 5 + Vite + TypeScript, Single-Page-App mit **Hash-Routing** (`/#/…`), weil GitHub Pages keinen SPA-Fallback hat. Repo `pluviodev/lomitz`. Eine GitHub Action baut bei jedem Push auf `main` und deployt nach **GitHub Pages** (`pluviodev.github.io/lomitz`).
 - **Backend:** eigenes, kostenloses **Supabase**-Projekt (Account pluviodev) mit Postgres, Auth, Edge Functions (Deno) und pg_cron.
-- **Auth:** Supabase Magic-Link ohne Passwort. **Custom SMTP = Gmail-Konto der Orga** (smtp.gmail.com, App-Passwort), weil der eingebaute Supabase-Versand nur etwa 2 Mails pro Stunde schafft. Redirect-URL ist die Pages-Adresse.
+- **Auth:** Supabase Magic-Link; **optional Passwort** (jh 07.12.): in „Meine Angaben“ festlegen, im Portal „Mit Passwort einloggen“. Passwort vergessen = per Login-Link rein und neu setzen. **Custom SMTP = Gmail-Konto der Orga** (smtp.gmail.com, App-Passwort), weil der eingebaute Supabase-Versand nur etwa 2 Mails pro Stunde schafft. Redirect-URL ist die Pages-Adresse.
 - **Mails:** alle über dasselbe Gmail-Konto, also auch Antworten landen im Orga-Postfach. Gmail-Limit 500 pro Tag reicht.
 - **Keepalive:** eine GitHub Action mit wöchentlichem Cron macht eine Leseabfrage auf das Projekt, weil kostenlose Projekte nach 7 Tagen Inaktivität pausieren.
 
