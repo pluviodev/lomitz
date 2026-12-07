@@ -92,6 +92,19 @@ describe('register', () => {
     expect(r.body).toEqual({ status: 'invalid' });
     expect(await profileId(mail('b'))).toBeNull();
   });
+  it('Orga-Link markiert Anmeldung als Orga', async () => {
+    const orgaCode = `fnorga${stamp}`;
+    const { data: inv } = await service.from('invites')
+      .insert({ edition_id: editionId, code: orgaCode, label: 'TEST ORGA', kind: 'orga' }).select('id').single();
+    try {
+      const r = await fn('register', { action: 'submit', code: orgaCode, name: 'Test Orga', email: mail('b'), answers: { children: 'keins' } });
+      expect(r.body.status).toBe('ok');
+      const { data: reg } = await service.from('registrations').select('is_orga, is_returning').eq('profile_id', (await profileId(mail('b')))!).single();
+      expect(reg).toEqual({ is_orga: true, is_returning: false });
+    } finally {
+      await service.from('invites').delete().eq('id', inv!.id);
+    }
+  });
   it('gleiche Mail nochmal → already', async () => {
     await service.from('invites').update({ max_uses: 5 }).eq('id', inviteId);
     const r = await fn('register', { action: 'submit', code, name: 'Test A', email: mail('a'), answers: { children: 'keins' } });

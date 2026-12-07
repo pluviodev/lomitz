@@ -38,6 +38,7 @@ export interface EditionCore {
 export interface RegCore {
   id: string;
   status: RegStatus;
+  is_orga: boolean;
   is_returning: boolean;
   registered_at: string;
 }

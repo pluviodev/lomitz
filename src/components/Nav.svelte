@@ -35,7 +35,8 @@
   a { text-decoration: none; }
   .brand { font-size: 19px; color: var(--lime); --logo-pip: var(--ink); line-height: .9; margin-right: 6px; }
   .brand small { display: block; color: #fff; font-size: 11px; font-weight: 600; opacity: .75; letter-spacing: .04em; text-transform: uppercase; }
-  .items { display: flex; gap: 14px; overflow-x: auto; order: 3; width: 100%; padding-bottom: 2px; }
+  .items { display: flex; gap: 14px; overflow-x: auto; order: 3; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+  .items::-webkit-scrollbar { display: none; }
   .items a { white-space: nowrap; }
   .on { box-shadow: inset 0 -3px 0 var(--lime); padding-bottom: 4px; }
   .me { margin-left: auto; display: flex; align-items: center; gap: 8px; text-transform: none; font-weight: 600; }

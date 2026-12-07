@@ -35,7 +35,7 @@ serve(async (req) => {
   }
 
   const { data: all } = await service.from('registrations')
-    .select('id, status, is_returning, registered_at').eq('edition_id', reg.edition_id);
+    .select('id, status, is_orga, is_returning, registered_at').eq('edition_id', reg.edition_id);
   const regs = (all ?? []) as RegCore[];
   return json({ ok: true, mail, free: freeSeats(regs, edition), suggestion: nextFromWaitlist(regs, edition)?.id ?? null });
 });

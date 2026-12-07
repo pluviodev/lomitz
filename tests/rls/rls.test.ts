@@ -88,6 +88,10 @@ describe('Teilnehmer', () => {
     const { error } = await p().from('registrations').update({ paid: true }).eq('id', regs.participant);
     expect(error?.code).toBe('42501');
   });
+  it('darf sich nicht selbst zur Orga machen', async () => {
+    const { error } = await p().from('registrations').update({ is_orga: true }).eq('id', regs.participant);
+    expect(error?.code).toBe('42501');
+  });
   it('darf sich nicht selbst zusagen', async () => {
     const { error } = await p().from('registrations').update({ status: 'confirmed' }).eq('id', regs.participant);
     expect(error?.code).toBe('42501');

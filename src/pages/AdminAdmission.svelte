@@ -53,14 +53,14 @@
     {#if message}<p class="notice" role="status">{message}</p>{/if}
 
     <h2>Reihenfolge nach Regel</h2>
-    <p class="expl">Stammgäste, die sich bis {edition.returning_deadline?.split('-').reverse().join('.') ?? '–'} angemeldet haben, zuerst; danach alle nach Anmeldezeit.</p>
+    <p class="expl">Orga-Team zuerst, dann Stammgäste, die sich bis {edition.returning_deadline?.split('-').reverse().join('.') ?? '–'} angemeldet haben; danach alle nach Anmeldezeit.</p>
     {#each sorted as r, i (r.id)}
       <div class="reg">
         <div class="who">
           <span class="nr">{i + 1}</span>
           <div>
             <b>{r.profiles.name}</b>
-            {#if hasPriority(r, edition)}<span class="tag lime">Stammgast</span>{:else if r.is_returning}<span class="tag">Stammgast, nach Frist</span>{/if}
+            {#if r.is_orga}<span class="tag lime">Orga</span>{:else if hasPriority(r, edition)}<span class="tag lime">Stammgast</span>{:else if r.is_returning}<span class="tag">Stammgast, nach Frist</span>{/if}
             <div class="meta">{formatDateTime(r.registered_at)} · {r.profiles.email}</div>
           </div>
           <span class="tag" class:lime={r.status === 'confirmed'}>{STATUS_ADMIN[r.status]}</span>

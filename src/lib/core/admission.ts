@@ -13,12 +13,13 @@ export function hasPriority(r: RegCore, e: Pick<EditionCore, 'returning_deadline
   return r.is_returning && e.returning_deadline !== null && berlinDate(r.registered_at) <= e.returning_deadline;
 }
 
+/** Reihenfolge: Orga-Team, dann Stammgäste in Frist, dann alle nach Anmeldezeit; ohne Abgesagte. */
 export function sortForAdmission<T extends RegCore>(regs: T[], e: Pick<EditionCore, 'returning_deadline'>): T[] {
   return regs
     .filter((r) => r.status !== 'cancelled')
     .sort((a, b) => {
-      const pa = hasPriority(a, e) ? 0 : 1;
-      const pb = hasPriority(b, e) ? 0 : 1;
+      const pa = a.is_orga ? 0 : hasPriority(a, e) ? 1 : 2;
+      const pb = b.is_orga ? 0 : hasPriority(b, e) ? 1 : 2;
       if (pa !== pb) return pa - pb;
       return Date.parse(a.registered_at) - Date.parse(b.registered_at);
     });

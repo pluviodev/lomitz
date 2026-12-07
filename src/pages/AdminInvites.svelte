@@ -5,16 +5,17 @@
   import { activeEdition, type Edition } from '../lib/data';
   import { newInviteCode } from '../lib/core/invite.ts';
 
-  type Invite = { id: string; code: string; label: string; kind: 'returning' | 'normal'; max_uses: number | null; use_count: number; disabled: boolean };
+  type Invite = { id: string; code: string; label: string; kind: 'orga' | 'returning' | 'normal'; max_uses: number | null; use_count: number; disabled: boolean };
 
   let edition = $state<Edition | null>(null);
   let invites = $state<Invite[]>([]);
   let label = $state('');
-  let kind = $state<'returning' | 'normal'>('normal');
+  let kind = $state<'orga' | 'returning' | 'normal'>('normal');
   let maxUses = $state('');
   let copied = $state<string | null>(null);
   let failed = $state<string | null>(null);
 
+  const KIND_LABEL = { orga: 'Orga-Team', returning: 'Stammgast', normal: 'Normal' } as const;
   const base = location.origin + location.pathname;
   const linkOf = (c: string) => `${base}#/einladung/${c}`;
 
@@ -65,6 +66,7 @@
     <div>
       <span class="label">Typ</span>
       <div class="seg">
+        <label class:on={kind === 'orga'}><input type="radio" bind:group={kind} value="orga" />Orga-Team</label>
         <label class:on={kind === 'returning'}><input type="radio" bind:group={kind} value="returning" />Stammgast</label>
         <label class:on={kind === 'normal'}><input type="radio" bind:group={kind} value="normal" />Normal</label>
       </div>
@@ -82,7 +84,7 @@
     <div class="inv" class:off={i.disabled}>
       <div class="top">
         <b>{i.label}</b>
-        <span class="tag" class:lime={i.kind === 'returning'}>{i.kind === 'returning' ? 'Stammgast' : 'Normal'}</span>
+        <span class="tag" class:lime={i.kind !== 'normal'}>{KIND_LABEL[i.kind]}</span>
         {#if i.disabled}<span class="tag">gesperrt</span>{/if}
       </div>
       <code>{linkOf(i.code)}</code>

@@ -3,8 +3,8 @@ import { berlinDate, freeSeats, hasPriority, nextFromWaitlist, sortForAdmission 
 import type { RegCore } from './types.ts';
 
 const ed = { capacity: 2, returning_deadline: '2027-01-31' };
-const r = (id: string, status: RegCore['status'], is_returning: boolean, registered_at: string): RegCore =>
-  ({ id, status, is_returning, registered_at });
+const r = (id: string, status: RegCore['status'], is_returning: boolean, registered_at: string, is_orga = false): RegCore =>
+  ({ id, status, is_orga, is_returning, registered_at });
 
 describe('berlinDate', () => {
   it('Winterzeit: 22:59 UTC ist noch derselbe Tag, 23:00 UTC schon der nächste', () => {
@@ -33,6 +33,14 @@ describe('sortForAdmission', () => {
       r('weg', 'cancelled', true, '2027-01-01T10:00:00Z'),
     ];
     expect(sortForAdmission(regs, ed).map((x) => x.id)).toEqual(['stamm', 'neu-frueh', 'stamm-spaet']);
+  });
+  it('Orga-Team vor allen, auch nach der Frist', () => {
+    const regs = [
+      r('stamm', 'registered', true, '2027-01-20T10:00:00Z'),
+      r('orga', 'registered', false, '2027-02-20T10:00:00Z', true),
+      r('neu', 'registered', false, '2027-01-01T10:00:00Z'),
+    ];
+    expect(sortForAdmission(regs, ed).map((x) => x.id)).toEqual(['orga', 'stamm', 'neu']);
   });
   it('verändert die Eingabe nicht', () => {
     const regs = [r('b', 'registered', false, '2027-01-02T10:00:00Z'), r('a', 'registered', false, '2027-01-01T10:00:00Z')];
