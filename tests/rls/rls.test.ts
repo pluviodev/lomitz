@@ -237,3 +237,49 @@ describe('Admin löscht Anmeldung', () => {
     expect(prof).toHaveLength(1);
   });
 });
+
+describe('M4: Einstellungen, Ablauf, Neuigkeiten, Rollen', () => {
+  it('Teilnehmer und Helfer ändern keine Ausgabe, Admin schon', async () => {
+    for (const r of ['participant', 'helper'] as const) {
+      const { data } = await users[r].client.from('editions').update({ title: 'gehackt' }).eq('id', editionId).select('id');
+      expect(data ?? []).toHaveLength(0);
+    }
+    const { data, error } = await users.admin.client.from('editions')
+      .update({ title: 'RLS-Test neu', form_config: { fixed: { cooking: false, children: true, reduced: false, notes: true }, custom: [] } })
+      .eq('id', editionId).select('title');
+    expect(error).toBeNull();
+    expect(data).toEqual([{ title: 'RLS-Test neu' }]);
+  });
+  it('Ablaufpunkte: nur Admin legt an', async () => {
+    const row = { edition_id: editionId, day: '2030-01-01', time: '18:00', title: 'Essen', sort: 0 };
+    const p = await users.participant.client.from('schedule_items').insert(row);
+    expect(p.error?.code).toBe('42501');
+    const h = await users.helper.client.from('schedule_items').insert(row);
+    expect(h.error?.code).toBe('42501');
+    const a = await users.admin.client.from('schedule_items').insert(row).select('id');
+    expect(a.error).toBeNull();
+    expect(a.data).toHaveLength(1);
+  });
+  it('Neuigkeiten: Helfer schreibt, Teilnehmer nicht, alle lesen', async () => {
+    const p = await users.participant.client.from('news').insert({ edition_id: editionId, title: 'x', author_id: users.participant.id });
+    expect(p.error?.code).toBe('42501');
+    const h = await users.helper.client.from('news')
+      .insert({ edition_id: editionId, title: 'Hallo', author_id: users.helper.id }).select('id').single();
+    expect(h.error).toBeNull();
+    const { data } = await users.participant.client.from('news').select('title').eq('id', h.data!.id);
+    expect(data).toEqual([{ title: 'Hallo' }]);
+  });
+  it('Rollen: Helfer vergibt keine, Admin schon', async () => {
+    const h = await users.helper.client.from('profiles').update({ role: 'helper' }).eq('id', users.participant.id).select('id');
+    expect(h.data ?? []).toHaveLength(0);
+    const a = await users.admin.client.from('profiles').update({ role: 'helper' }).eq('id', users.participant.id).select('role');
+    expect(a.data).toEqual([{ role: 'helper' }]);
+    await service.from('profiles').update({ role: 'participant' }).eq('id', users.participant.id);
+  });
+  it('Helfer sieht alle Profile (für die Teilnehmerliste), Teilnehmer nur sich', async () => {
+    const h = await users.helper.client.from('profiles').select('id').in('id', [users.participant.id, users.admin.id]);
+    expect(h.data).toHaveLength(2);
+    const p = await users.participant.client.from('profiles').select('id').in('id', [users.helper.id, users.admin.id]);
+    expect(p.data ?? []).toHaveLength(0);
+  });
+});
