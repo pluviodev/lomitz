@@ -12,6 +12,7 @@
   import Games from './pages/Games.svelte';
   import AddGame from './pages/AddGame.svelte';
   import Info from './pages/Info.svelte';
+  import Collection from './pages/Collection.svelte';
   import News from './pages/News.svelte';
   import OrgaList from './pages/OrgaList.svelte';
   import AdminSettings from './pages/AdminSettings.svelte';
@@ -41,6 +42,8 @@
   <Games />
 {:else if route.name === 'add-game'}
   <AddGame link={route.link} />
+{:else if route.name === 'collection'}
+  <Collection />
 {:else if route.name === 'info'}
   <Info />
 {:else if route.name === 'news'}
