@@ -1,6 +1,6 @@
 # Stand – Lomitz-Portal
 
-**Zuletzt aktualisiert:** 07.12.2026 · **Live:** https://pluviodev.github.io/lomitz/
+**Zuletzt aktualisiert:** 09.12.2026 · **Live:** https://pluviodev.github.io/lomitz/
 
 ## Fertig und live
 
@@ -9,6 +9,7 @@
 | M1 Gerüst | Svelte-App auf GitHub Pages, Supabase-Schema + Zugriffsregeln, Login-Portal, Keepalive | `docs/superpowers/plans/2026-12-07-m1-geruest.md` |
 | M2 Anmeldung | Einladungslinks, Anmeldeformular, Mein Lomitz (Status, Beitrag, Überweisung, Absagen), Meine Angaben, Admin: Einladungen + Zusagen, Mails über Gmail | `…/2026-12-07-m2-anmeldung.md` |
 | M3 Spiele | Spiele eintragen (BGG-Suche oder Name), Spiele-Seite mit Filtern, Duplikaten, „will spielen / kann erklären“ | `…/2026-12-07-m3-spiele.md` |
+| M4 Orga & Admin | Info-Seite (Infotext, Ort, Ablaufplan, FAQ, wer ist dabei), Neuigkeiten, Teilnehmerliste für die Orga (Filter, Bezahlt-Haken, CSV-Export), Admin-Einstellungen (Ausgabe, Preise, Bank, Texte, Formularfragen, Mail-Texte), Ablaufplan pflegen, Rollen vergeben, Rundmail (Edge Function `broadcast`) | `…/2026-12-09-m4-orga-admin.md` |
 
 Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielfigur), Link-Kategorie **Orga-Team** (automatisch dabei, steht zuerst), Admin kann Links und Anmeldungen löschen.
 
@@ -16,10 +17,9 @@ Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielf
 
 ## Nächste Schritte
 
-1. **M4 Orga & Admin** – Plan fertig (`docs/superpowers/plans/2026-12-09-m4-orga-admin.md`), jetzt bauen: Einstellungen der Ausgabe (inkl. Bankdaten, Infotext, Fragen), Ablaufplan, Info/FAQ-Seite, Neuigkeiten, Teilnehmerliste + Export + Bezahlt-Haken, Rundmail, Rollen vergeben.
-2. **M4b Meine Sammlung** (Idee jh 09.12., Spec §3 „Meine Sammlung“) – Plan schreiben, dann bauen. Kein BGG-Import; Sichtbarkeit pro Person einstellbar, Standard privat.
-3. **M5 Rund machen** – Erinnerungsmail, Kalender-Datei (.ics), neue Ausgabe anlegen, Restgeld-Wahl, Übergabe an den Orga-Chef.
-4. Kleinkram: Zusage-Mail einmal echt testen; deutsche Login-Mail-Vorlage (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen.
+1. **M4b Meine Sammlung** (Idee jh 09.12., Spec §3 „Meine Sammlung“) – Plan schreiben, dann bauen. Kein BGG-Import; Sichtbarkeit pro Person einstellbar, Standard privat.
+2. **M5 Rund machen** – Erinnerungsmail, Kalender-Datei (.ics), neue Ausgabe anlegen, Restgeld-Wahl, Übergabe an den Orga-Chef.
+3. Kleinkram: Zusage-Mail einmal echt testen; deutsche Login-Mail-Vorlage (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen.
 
 ## Wo was liegt
 
