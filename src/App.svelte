@@ -13,6 +13,7 @@
   import AddGame from './pages/AddGame.svelte';
   import Info from './pages/Info.svelte';
   import News from './pages/News.svelte';
+  import OrgaList from './pages/OrgaList.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -42,6 +43,8 @@
   <News />
 {:else if route.name === 'details'}
   <MyDetails />
+{:else if route.name === 'orga-list' && (auth.profile?.role === 'helper' || auth.profile?.role === 'admin')}
+  <OrgaList />
 {:else if route.name === 'admin-invites' && auth.profile?.role === 'admin'}
   <AdminInvites />
 {:else if route.name === 'admin-admission' && auth.profile?.role === 'admin'}
