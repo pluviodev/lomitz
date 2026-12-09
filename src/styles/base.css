@@ -23,3 +23,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .row b { font-weight: 800; text-align: right; }
 @media (min-width: 700px) { .page { padding: 32px 40px 64px; } }
+
+/* Fingergroße Tippflächen für Text-Knöpfe (90 % nutzen das Handy) */
+button.lnk, button.switch, nav .me button, button.name { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }

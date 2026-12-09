@@ -32,7 +32,7 @@ try {
   const out = execFileSync('node', ['tools/smoke.mjs', url], {
     env: { ...process.env, SMOKE_PRELOAD: preload, SMOKE_SHOT: shot, SMOKE_MOBILE: process.env.SMOKE_MOBILE ?? '' }, encoding: 'utf8',
   });
-  console.log(out.split('\n').slice(-30).join('\n'));
+  console.log(out.split('\n').filter((l, i, a) => i >= a.length - 30 || l.startsWith('MOBILE')).join('\n'));
   code = 0;
 } catch (e) {
   console.log(String(e.stdout ?? e));
