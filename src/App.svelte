@@ -17,6 +17,7 @@
   import AdminSettings from './pages/AdminSettings.svelte';
   import AdminSchedule from './pages/AdminSchedule.svelte';
   import AdminRoles from './pages/AdminRoles.svelte';
+  import AdminBroadcast from './pages/AdminBroadcast.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -54,6 +55,8 @@
   <AdminSchedule />
 {:else if route.name === 'admin-roles' && auth.profile?.role === 'admin'}
   <AdminRoles />
+{:else if route.name === 'admin-broadcast' && auth.profile?.role === 'admin'}
+  <AdminBroadcast />
 {:else if route.name === 'admin-invites' && auth.profile?.role === 'admin'}
   <AdminInvites />
 {:else if route.name === 'admin-admission' && auth.profile?.role === 'admin'}

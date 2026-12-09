@@ -174,3 +174,42 @@ describe('bgg', () => {
     }
   });
 });
+
+describe('broadcast', () => {
+  let testEdition = '';
+  afterAll(async () => {
+    if (testEdition) await service.from('editions').delete().eq('id', testEdition);
+  });
+
+  it('ohne Admin → 403', async () => {
+    expect((await fn('broadcast', { group: 'all', subject: 'x', text: 'y' })).status).toBe(403);
+  });
+  it('prüft Gruppe und Inhalt', async () => {
+    const token = await login(mail('admin'), 'admin');
+    expect((await fn('broadcast', { group: 'quatsch', subject: 'x', text: 'y' }, token)).body.error).toBe('bad_group');
+    expect((await fn('broadcast', { group: 'all', subject: ' ', text: 'y' }, token)).body.error).toBe('empty');
+  });
+  it('schickt nur an die Gruppe der Test-Ausgabe, Testadressen übersprungen, Neuigkeit angelegt', async () => {
+    const token = await login(mail('admin'), 'admin');
+    const { data: ed, error } = await service.from('editions')
+      .insert({ slug: `bc-${stamp}`, title: 'Rundmail-Test', starts_on: '2030-05-01', ends_on: '2030-05-02' })
+      .select('id').single();
+    if (error) throw error;
+    testEdition = ed.id;
+    const me = (await profileId(mail('admin')))!;
+    await service.from('registrations').insert({ edition_id: testEdition, profile_id: me, status: 'confirmed' });
+
+    const r = await fn('broadcast', {
+      edition_id: testEdition, group: 'confirmed', subject: 'Hallo {name}', text: 'Moin {name}, bis {zeitraum}!', as_news: true,
+    }, token);
+    expect(r.body).toEqual({ ok: true, total: 1, sent: 0, failed: 0, skipped: 1 });
+
+    const w = await fn('broadcast', { edition_id: testEdition, group: 'waitlist', subject: 'x', text: 'y' }, token);
+    expect(w.body.total).toBe(0);
+
+    const { data: news } = await service.from('news').select('title, body_md').eq('edition_id', testEdition);
+    expect(news).toEqual([{ title: 'Hallo zusammen', body_md: 'Moin zusammen, bis 1.–2. Mai 2030!' }]);
+    const { data: log } = await service.from('mail_log').select('kind, subject').eq('edition_id', testEdition);
+    expect(log).toEqual([{ kind: 'broadcast', subject: 'Hallo Test Admin' }]);
+  });
+});
