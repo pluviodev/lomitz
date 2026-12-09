@@ -1,0 +1,61 @@
+import type { Answers, Question } from './form.ts';
+import type { EditionCore, PriceCategory, RegCore, RegStatus } from './types.ts';
+import { STATUS_ADMIN } from './types.ts';
+import { amountFor } from './money.ts';
+
+export interface OrgaRow extends RegCore {
+  profile_id: string;
+  price_category: PriceCategory;
+  amount: number | null;
+  paid: boolean;
+  paid_at: string | null;
+  answers: Answers;
+  profiles: { name: string; email: string };
+}
+
+export interface ListFilter {
+  status: 'active' | 'all' | RegStatus;
+  paid: 'all' | 'yes' | 'no';
+  cooking: boolean;
+  children: boolean;
+}
+
+export function filterRows(rows: OrgaRow[], f: ListFilter): OrgaRow[] {
+  return rows
+    .filter((r) => f.status === 'all' || (f.status === 'active' ? r.status !== 'cancelled' : r.status === f.status))
+    .filter((r) => f.paid === 'all' || r.paid === (f.paid === 'yes'))
+    .filter((r) => !f.cooking || r.answers.cooking === true)
+    .filter((r) => !f.children || (typeof r.answers.children === 'string' && r.answers.children !== 'keins'))
+    .sort((a, b) => a.profiles.name.localeCompare(b.profiles.name, 'de'));
+}
+
+export function answerText(q: Question, v: string | boolean | undefined): string {
+  if (q.type === 'bool') return v === true ? 'ja' : 'nein';
+  return typeof v === 'string' ? v : '';
+}
+
+export function rowAmount(r: OrgaRow, e: Pick<EditionCore, 'price_regular' | 'price_reduced'>): number {
+  return Number(r.amount ?? amountFor(r.price_category, e));
+}
+
+const group = (r: OrgaRow) => (r.is_orga ? 'Orga' : r.is_returning ? 'Stammgast' : '');
+
+export function exportTable(
+  rows: OrgaRow[], qs: Question[], e: Pick<EditionCore, 'price_regular' | 'price_reduced'>,
+): string[][] {
+  return [
+    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', ...qs.map((q) => q.label)],
+    ...rows.map((r) => [
+      r.profiles.name, r.profiles.email, STATUS_ADMIN[r.status], group(r),
+      String(rowAmount(r, e)).replace('.', ','), r.paid ? 'ja' : 'nein',
+      ...qs.map((q) => answerText(q, r.answers[q.key])),
+    ]),
+  ];
+}
+
+const cell = (s: string) => (/[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+
+/** CSV für Excel: Semikolon, CRLF, UTF-8-BOM. */
+export function toCsv(table: string[][]): string {
+  return '﻿' + table.map((r) => r.map(cell).join(';')).join('\r\n');
+}
