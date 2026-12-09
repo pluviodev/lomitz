@@ -153,21 +153,31 @@ describe('Admin', () => {
 
 describe('Spiele', () => {
   let gameId = '';
-  it('Teilnehmer trägt eigenes Spiel ein', async () => {
+  let colId = '';
+  it('Teilnehmer legt Spiel in die Sammlung und bringt es mit', async () => {
+    const c = await users.participant.client.from('collection_games')
+      .insert({ profile_id: users.participant.id, free_name: 'Testspiel' }).select('id').single();
+    expect(c.error).toBeNull();
+    colId = c.data!.id;
     const { data, error } = await users.participant.client.from('brought_games')
-      .insert({ registration_id: regs.participant, free_name: 'Testspiel' }).select('id').single();
+      .insert({ registration_id: regs.participant, collection_id: colId }).select('id').single();
     expect(error).toBeNull();
     gameId = data!.id;
   });
   it('… aber nicht zu fremder Anmeldung', async () => {
     const { error } = await users.participant.client.from('brought_games')
-      .insert({ registration_id: regs.helper, free_name: 'Fremd' });
+      .insert({ registration_id: regs.helper, collection_id: colId });
+    expect(error?.code).toBe('42501');
+  });
+  it('… und niemand bringt ein fremdes Sammlungsspiel mit', async () => {
+    const { error } = await users.helper.client.from('brought_games')
+      .insert({ registration_id: regs.helper, collection_id: colId });
     expect(error?.code).toBe('42501');
   });
   it('Pool zeigt Spiel mit Namen, ohne Anmeldedetails', async () => {
     const { data } = await users.helper.client.from('pool_games').select('*').eq('edition_id', editionId);
     expect(data).toHaveLength(1);
-    expect(data![0]).toMatchObject({ id: gameId, owner_name: 'Test Teilnehmer', free_name: 'Testspiel' });
+    expect(data![0]).toMatchObject({ id: gameId, collection_id: colId, owner_name: 'Test Teilnehmer', free_name: 'Testspiel' });
     expect(Object.keys(data![0])).not.toContain('answers');
   });
   it('Interesse nur für sich selbst', async () => {
@@ -184,9 +194,9 @@ describe('Spiele', () => {
     const { data } = await users.helper.client.from('brought_games').delete().eq('id', gameId).select('id');
     expect(data ?? []).toHaveLength(0);
   });
-  it('anonym sieht keinen Pool', async () => {
-    const { data } = await anon.from('pool_games').select('id');
-    expect(data ?? []).toHaveLength(0);
+  it('anonym sieht keinen Pool und keine Sammlung', async () => {
+    expect((await anon.from('pool_games').select('id')).data ?? []).toHaveLength(0);
+    expect((await anon.from('collection_items').select('id')).data ?? []).toHaveLength(0);
   });
 });
 
@@ -281,5 +291,62 @@ describe('M4: Einstellungen, Ablauf, Neuigkeiten, Rollen', () => {
     expect(h.data).toHaveLength(2);
     const p = await users.participant.client.from('profiles').select('id').in('id', [users.helper.id, users.admin.id]);
     expect(p.data ?? []).toHaveLength(0);
+  });
+});
+
+describe('Sammlung und Wünsche', () => {
+  let colId = '';
+  let activeId = '';
+  beforeAll(async () => {
+    const { data: ed } = await service.from('editions').select('id').eq('is_active', true).single();
+    activeId = ed!.id;
+    const c = await service.from('collection_games')
+      .insert({ profile_id: users.participant.id, free_name: 'Heimspiel' }).select('id').single();
+    if (c.error) throw c.error;
+    colId = c.data.id;
+  });
+  const wish = (who: 'participant' | 'helper', edition = activeId) =>
+    users[who].client.from('game_wishes').insert({ collection_game_id: colId, edition_id: edition, profile_id: users[who].id });
+
+  it('privat: andere sehen sie weder in der Tabelle noch in der Sicht', async () => {
+    expect((await users.helper.client.from('collection_games').select('id').eq('id', colId)).data ?? []).toHaveLength(0);
+    expect((await users.helper.client.from('collection_items').select('id').eq('id', colId)).data ?? []).toHaveLength(0);
+    expect((await users.participant.client.from('collection_items').select('id').eq('id', colId)).data).toHaveLength(1);
+  });
+  it('privat: wünschen geht nicht', async () => {
+    expect((await wish('helper')).error?.code).toBe('42501');
+  });
+  it('sichtbar: andere sehen sie und dürfen sich etwas wünschen', async () => {
+    const u = await users.participant.client.from('profiles').update({ collection_public: true }).eq('id', users.participant.id).select('id');
+    expect(u.data).toHaveLength(1);
+    const v = await users.helper.client.from('collection_items').select('owner_name').eq('id', colId);
+    expect(v.data).toEqual([{ owner_name: 'Test Teilnehmer' }]);
+    expect((await wish('helper')).error).toBeNull();
+  });
+  it('eigene Spiele und alte Ausgaben kann man sich nicht wünschen', async () => {
+    expect((await wish('participant')).error?.code).toBe('42501');
+    expect((await wish('helper', editionId)).error?.code).toBe('42501');
+  });
+  it('Besitzer und Wünschender sehen den Wunsch, Dritte nicht', async () => {
+    const o = await users.participant.client.from('collection_wishes').select('profile_id, name').eq('collection_game_id', colId);
+    expect(o.data).toEqual([{ profile_id: users.helper.id, name: 'Test helper' }]);
+    expect((await users.helper.client.from('collection_wishes').select('profile_id').eq('collection_game_id', colId)).data).toHaveLength(1);
+    expect((await users.admin.client.from('collection_wishes').select('profile_id').eq('collection_game_id', colId)).data ?? []).toHaveLength(0);
+    expect((await users.admin.client.from('game_wishes').select('profile_id').eq('collection_game_id', colId)).data ?? []).toHaveLength(0);
+  });
+  it('fremde Sammlung nicht änderbar oder löschbar', async () => {
+    const u = await users.helper.client.from('collection_games').update({ free_name: 'gehackt' }).eq('id', colId).select('id');
+    const d = await users.helper.client.from('collection_games').delete().eq('id', colId).select('id');
+    expect(u.data ?? []).toHaveLength(0);
+    expect(d.data ?? []).toHaveLength(0);
+  });
+  it('ein BGG-Spiel nur einmal pro Sammlung', async () => {
+    await service.from('games').upsert({ bgg_id: 9_999_001, name: 'RLS-Testspiel' });
+    const a = await users.participant.client.from('collection_games').insert({ profile_id: users.participant.id, bgg_id: 9_999_001 });
+    const b = await users.participant.client.from('collection_games').insert({ profile_id: users.participant.id, bgg_id: 9_999_001 });
+    expect(a.error).toBeNull();
+    expect(b.error?.code).toBe('23505');
+    await service.from('collection_games').delete().eq('bgg_id', 9_999_001);
+    await service.from('games').delete().eq('bgg_id', 9_999_001);
   });
 });
