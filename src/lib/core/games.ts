@@ -2,6 +2,7 @@ export interface PoolGame {
   id: string;
   edition_id: string;
   registration_id: string;
+  collection_id: string;
   owner_id: string;
   owner_name: string;
   bgg_id: number | null;
@@ -22,7 +23,9 @@ export interface Interest { brought_game_id: string; profile_id: string; kind: I
 export interface GameGroup { key: string; title: string; first: PoolGame; copies: PoolGame[] }
 export interface GameFilter { players: number | null; maxTime: number | null; maxWeight: number | null }
 
-export function gameTitle(g: PoolGame): string {
+export type Titled = { bgg_name: string | null; free_name: string | null };
+
+export function gameTitle(g: Titled): string {
   return g.bgg_name ?? g.free_name ?? '?';
 }
 
@@ -75,7 +78,7 @@ export function weightLabel(w: number | null): string {
   return w < 2 ? 'leicht' : w < 3 ? 'mittel' : 'schwer';
 }
 
-export function gameMeta(g: PoolGame): string {
+export function gameMeta(g: Pick<PoolGame, 'min_players' | 'max_players' | 'playing_time' | 'weight'>): string {
   const parts: string[] = [];
   if (g.min_players !== null && g.max_players !== null) {
     parts.push(g.min_players === g.max_players ? `${g.min_players} Spieler` : `${g.min_players}–${g.max_players} Spieler`);

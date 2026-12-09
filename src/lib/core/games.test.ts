@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { filterGames, findDuplicates, gameKey, gameMeta, gameTitle, groupGames, interestSummary, weightLabel, type Interest, type PoolGame } from './games.ts';
 
 const base: PoolGame = {
-  id: '', edition_id: 'e', registration_id: 'r', owner_id: '', owner_name: '', bgg_id: null, free_name: null, note: '',
+  id: '', edition_id: 'e', registration_id: 'r', collection_id: 'col', owner_id: '', owner_name: '', bgg_id: null, free_name: null, note: '',
   created_at: '2027-01-01T00:00:00Z', bgg_name: null, year: null, thumb_url: null, image_url: null,
   min_players: null, max_players: null, playing_time: null, weight: null,
 };
