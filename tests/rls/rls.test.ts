@@ -350,3 +350,34 @@ describe('Sammlung und Wünsche', () => {
     await service.from('games').delete().eq('bgg_id', 9_999_001);
   });
 });
+
+describe('Neue Ausgabe', () => {
+  const made: string[] = [];
+  afterAll(async () => {
+    for (const id of made) await service.from('editions').delete().eq('id', id);
+  });
+  const args = (slug: string) => ({
+    p_source: editionId, p_slug: slug, p_title: 'Kopie', p_starts: '2031-01-01', p_ends: '2031-01-02', p_activate: false,
+  });
+
+  it('nur Admin', async () => {
+    const { error } = await users.helper.client.rpc('new_edition', args(`copy-h-${stamp}`));
+    expect(error?.code).toBe('42501');
+  });
+  it('kopiert Einstellungen und verschiebt den Ablaufplan', async () => {
+    await service.from('schedule_items').insert({ edition_id: editionId, day: '2030-01-02', time: '10:00', title: 'Frühstück', sort: 1 });
+    const { data: id, error } = await users.admin.client.rpc('new_edition', args(`copy-a-${stamp}`));
+    expect(error).toBeNull();
+    made.push(id as string);
+    const { data: ed } = await service.from('editions').select('title, is_active, form_config, starts_on').eq('id', id).single();
+    expect(ed).toMatchObject({ title: 'Kopie', is_active: false, starts_on: '2031-01-01' });
+    const { data: src } = await service.from('editions').select('form_config').eq('id', editionId).single();
+    expect(ed!.form_config).toEqual(src!.form_config);
+    const { data: items } = await service.from('schedule_items').select('day, title').eq('edition_id', id).order('day');
+    expect(items!.map((i) => i.day)).toContain('2031-01-02');
+  });
+  it('Kurzname muss neu sein', async () => {
+    const { error } = await users.admin.client.rpc('new_edition', args(`copy-a-${stamp}`));
+    expect(error?.code).toBe('23505');
+  });
+});
