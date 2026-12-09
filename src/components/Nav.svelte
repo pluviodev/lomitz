@@ -3,14 +3,20 @@
   import Logo from './Logo.svelte';
   let { active }: { active: string } = $props();
 
+  const role = $derived(auth.profile?.role ?? 'participant');
   const items = $derived([
     { id: 'home', href: '#/', label: 'Mein Lomitz' },
     { id: 'games', href: '#/spiele', label: 'Spiele' },
+    { id: 'info', href: '#/info', label: 'Info' },
+    { id: 'news', href: '#/neuigkeiten', label: 'Neuigkeiten' },
     { id: 'details', href: '#/angaben', label: 'Meine Angaben' },
-    ...(auth.profile?.role === 'admin'
+    ...(role !== 'participant' ? [{ id: 'orga-list', href: '#/orga/teilnehmer', label: 'Teilnehmerliste' }] : []),
+    ...(role === 'admin'
       ? [
           { id: 'admin-admission', href: '#/admin/zusagen', label: 'Zusagen' },
           { id: 'admin-invites', href: '#/admin/einladungen', label: 'Einladungen' },
+          { id: 'admin-broadcast', href: '#/admin/rundmail', label: 'Rundmail' },
+          { id: 'admin-settings', href: '#/admin/einstellungen', label: 'Einstellungen' },
         ]
       : []),
   ]);

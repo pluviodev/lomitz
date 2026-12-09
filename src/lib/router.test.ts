@@ -31,3 +31,15 @@ describe('parseRoute', () => {
       .toEqual({ name: 'add-game', link: '0b0e5b7e-1c2d-4e5f-8a9b-0c1d2e3f4a5b' });
   });
 });
+
+describe('M4-Routen', () => {
+  it('Info, Neuigkeiten, Orga, Admin', () => {
+    expect(parseRoute('#/info')).toEqual({ name: 'info' });
+    expect(parseRoute('#/neuigkeiten')).toEqual({ name: 'news' });
+    expect(parseRoute('#/orga/teilnehmer')).toEqual({ name: 'orga-list' });
+    expect(parseRoute('#/admin/rundmail')).toEqual({ name: 'admin-broadcast' });
+    expect(parseRoute('#/admin/einstellungen')).toEqual({ name: 'admin-settings' });
+    expect(parseRoute('#/admin/ablauf')).toEqual({ name: 'admin-schedule' });
+    expect(parseRoute('#/admin/rollen')).toEqual({ name: 'admin-roles' });
+  });
+});

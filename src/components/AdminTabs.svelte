@@ -1,0 +1,18 @@
+<script lang="ts">
+  let { active }: { active: 'settings' | 'schedule' | 'roles' } = $props();
+  const tabs = [
+    { id: 'settings', href: '#/admin/einstellungen', label: 'Einstellungen' },
+    { id: 'schedule', href: '#/admin/ablauf', label: 'Ablaufplan' },
+    { id: 'roles', href: '#/admin/rollen', label: 'Rollen' },
+  ] as const;
+</script>
+
+<div class="tabs">
+  {#each tabs as t}<a class:on={active === t.id} href={t.href}>{t.label}</a>{/each}
+</div>
+
+<style>
+  .tabs { display: flex; margin: -6px 0 22px; border-bottom: 2.5px solid var(--ink); overflow-x: auto; }
+  a { padding: 8px 14px; font-weight: 800; font-size: 13px; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .on { background: var(--ink); color: #fff; }
+</style>

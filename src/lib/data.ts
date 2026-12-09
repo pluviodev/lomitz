@@ -2,8 +2,12 @@ import { supabase } from './supabase';
 import type { EditionCore, PriceCategory, RegCore } from './core/types.ts';
 import type { Answers } from './core/form.ts';
 import type { Interest, InterestKind, PoolGame } from './core/games.ts';
+import type { ScheduleItem } from './core/schedule.ts';
 
-export type Edition = EditionCore & { id: string; is_active: boolean; info_md: string };
+export type Edition = EditionCore & {
+  id: string; is_active: boolean; address: string; info_md: string; faq_md: string; reminder_days_before: number;
+};
+export type News = { id: string; edition_id: string; title: string; body_md: string; author_id: string | null; created_at: string };
 export type Registration = RegCore & {
   edition_id: string;
   profile_id: string;
@@ -64,4 +68,24 @@ export async function setInterest(gameIds: string[], kind: InterestKind, on: boo
   } else {
     await supabase.from('game_interest').delete().in('brought_game_id', gameIds).eq('profile_id', me).eq('kind', kind);
   }
+}
+
+export async function loadSchedule(editionId: string): Promise<ScheduleItem[]> {
+  const { data, error } = await supabase.from('schedule_items').select('*').eq('edition_id', editionId);
+  if (error) throw error;
+  return (data ?? []) as ScheduleItem[];
+}
+
+export async function loadNews(editionId: string): Promise<News[]> {
+  const { data, error } = await supabase.from('news').select('*').eq('edition_id', editionId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as News[];
+}
+
+export async function profileNames(ids: string[]): Promise<Record<string, string>> {
+  const uniq = [...new Set(ids)];
+  if (!uniq.length) return {};
+  const { data } = await supabase.from('profile_names').select('id, name').in('id', uniq);
+  return Object.fromEntries((data ?? []).map((p) => [p.id, p.name]));
 }

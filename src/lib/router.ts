@@ -6,6 +6,13 @@ export type Route =
   | { name: 'admin-admission' }
   | { name: 'games' }
   | { name: 'add-game'; link: string | null }
+  | { name: 'info' }
+  | { name: 'news' }
+  | { name: 'orga-list' }
+  | { name: 'admin-broadcast' }
+  | { name: 'admin-settings' }
+  | { name: 'admin-schedule' }
+  | { name: 'admin-roles' }
   | { name: 'notfound'; path: string };
 
 const FIXED: Record<string, Route> = {
@@ -14,6 +21,13 @@ const FIXED: Record<string, Route> = {
   '/admin/zusagen': { name: 'admin-admission' },
   '/spiele': { name: 'games' },
   '/spiele/neu': { name: 'add-game', link: null },
+  '/info': { name: 'info' },
+  '/neuigkeiten': { name: 'news' },
+  '/orga/teilnehmer': { name: 'orga-list' },
+  '/admin/rundmail': { name: 'admin-broadcast' },
+  '/admin/einstellungen': { name: 'admin-settings' },
+  '/admin/ablauf': { name: 'admin-schedule' },
+  '/admin/rollen': { name: 'admin-roles' },
 };
 
 export function parseRoute(hash: string): Route {
