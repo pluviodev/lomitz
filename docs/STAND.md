@@ -11,20 +11,24 @@
 | M3 Spiele | Spiele eintragen (BGG-Suche oder Name), Spiele-Seite mit Filtern, Duplikaten, „will spielen / kann erklären“ | `…/2026-12-07-m3-spiele.md` |
 | M4 Orga & Admin | Info-Seite (Infotext, Ort, Ablaufplan, FAQ, wer ist dabei), Neuigkeiten, Teilnehmerliste für die Orga (Filter, Bezahlt-Haken, CSV-Export), Admin-Einstellungen (Ausgabe, Preise, Bank, Texte, Formularfragen, Mail-Texte), Ablaufplan pflegen, Rollen vergeben, Rundmail (Edge Function `broadcast`) | `…/2026-12-09-m4-orga-admin.md` |
 | M4b Meine Sammlung | Eigene Spielesammlung je Account (bleibt über die Jahre), Mitbringen per Haken, Sammlung für andere sichtbar schalten (Standard privat), andere wünschen sich Spiele | `…/2026-12-09-m4b-sammlung.md` |
+| M5 Rund machen | Erinnerungsmail automatisch (pg_cron täglich 07:00 UTC → Function `reminder`, einmal pro Ausgabe), Kalender-Datei auf „Info“, „Neue Ausgabe“ in den Einstellungen, Restgeld-Wahl nach dem Wochenende, „Mail erneut senden“ bei Versandfehlern, Handy-Check aller Seiten (`tools/mobile-check.mjs`), Anleitung `docs/ORGA-ANLEITUNG.md` | `…/2026-12-09-m5-rund-machen.md` |
 
 Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielfigur), Link-Kategorie **Orga-Team** (automatisch dabei, steht zuerst), Admin kann Links und Anmeldungen löschen.
 
 **Accounts:** jh (Admin), Lukas (Admin). Keine Links, keine Anmeldungen (Testdaten gelöscht).
 
-## Nächste Schritte
+## Nächste Schritte (alles Bauen ist fertig – jetzt nur noch Orga/jh)
 
-1. **M5 Rund machen** – Erinnerungsmail, Kalender-Datei (.ics), neue Ausgabe anlegen, Restgeld-Wahl, Übergabe an den Orga-Chef.
-2. Kleinkram: Zusage-Mail einmal echt testen; deutsche Login-Mail-Vorlage (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen.
+1. **Einstellungen füllen** (Orga): Bankdaten, Infotext, FAQ, Ablaufplan. Ohne Bankdaten steht in der Zusage-Mail keine IBAN.
+2. **Zusage-Mail einmal echt testen** (jh): eigene Test-Anmeldung über einen Link, auf „Dabei“ setzen, Mail prüfen, Anmeldung + Link wieder löschen.
+3. **Deutsche Login-Mail-Vorlage** (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen (jh).
+4. **Anleitung** `docs/ORGA-ANLEITUNG.md` an den Orga-Chef geben.
+5. Bei jeder neuen/geänderten Seite: `node --env-file=.env.test.local tools/mobile-check.mjs <url> <ordner>` (90 % nutzen das Handy).
 
 ## Wo was liegt
 
 - **Spec:** `docs/superpowers/specs/2026-12-07-lomitz-event-portal-design.md`
-- **Supabase-Projekt:** Ref `pfoyyhgxpkjibhuoexiu` (Account pluviodev). Secrets dort: `SMTP_USER`, `SMTP_PASS`, `SITE_URL` `BGG_TOKEN` (seit 09.12., BGG-Suche live geprüft).
+- **Supabase-Projekt:** Ref `pfoyyhgxpkjibhuoexiu` (Account pluviodev). Secrets dort: `SMTP_USER`, `SMTP_PASS`, `SITE_URL`, `BGG_TOKEN`, `CRON_SECRET`. **`CRON_SECRET` muss gleich dem Vault-Secret `lomitz_cron_secret` sein** (der Cron-Job schickt es mit) – beim Erneuern beide neu setzen.
 - **Gmail der Orga:** lomitz.orga@gmail.com (App-Passwort nur als Secret).
 - **GitHub-Variablen:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (öffentlich).
 
@@ -41,7 +45,7 @@ Für Datenbank/Functions/Tests zusätzlich (nicht im Repo, selbst anlegen):
 
 ## Fallen
 
-- Neue Tabellen/Sichten in Migrationen **ausdrücklich granten** (Supabase macht das bei neuen Projekten nicht mehr); Sichten nur `select`. Migrationen fortlaufend nummerieren (zuletzt `…0011`).
+- Neue Tabellen/Sichten in Migrationen **ausdrücklich granten** (Supabase macht das bei neuen Projekten nicht mehr); Sichten nur `select`. Migrationen fortlaufend nummerieren (zuletzt `…0012`).
 - `npx supabase db push --remote --yes` · Abfragen: `npx supabase db query --remote --read-only "<eine Anweisung>"`.
 - Edge Functions: `npm run deploy:functions` (`--no-verify-jwt`, Functions prüfen Login selbst). Gmail nur über Port 465.
 - Push mit Workflow-Dateien: `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push` (als pluviodev).
