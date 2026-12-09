@@ -19,7 +19,7 @@ Das Portal funktioniert auf dem Handy genauso wie am Rechner.
 - **Erinnerung (Tage vorher):** So viele Tage vor dem Start bekommen alle, die dabei sind, automatisch eine Erinnerungsmail. 0 = keine Erinnerung.
 - **Preise:** Normalpreis; optional Ermäßigung mit Betrag und „für wen“ (z. B. Studierende). Dann erscheint im Anmeldeformular ein Haken dafür.
 - **Bankdaten:** Empfänger, IBAN, Verwendungszweck. **Wichtig:** Die stehen in der „Du bist dabei“-Mail und auf „Mein Lomitz“. Im Verwendungszweck gehen `{jahr}`, `{name}`, `{titel}`.
-- **Texte:** Infotext (Anfahrt, was mitbringen …) und FAQ erscheinen auf der Seite „Info“. Formatieren geht so: `## Überschrift`, `**fett**`, Zeilen mit `- ` werden zur Liste, Links als `[Text](https://…)`.
+- **Texte:** Der Infotext (Anfahrt, was mitbringen …) erscheint auf der Seite „Info“. Formatieren geht so: `## Überschrift`, `**fett**`, Zeilen mit `- ` werden zur Liste, Links als `[Text](https://…)`.
 - Unten auf **„Einstellungen speichern“** tippen.
 
 **Formularfragen:** Die festen Fragen (Kochhilfe, Kinder, Ermäßigung, Anmerkungen) an- oder abhaken. Eigene Fragen hinzufügen: Text, Ja/Nein oder Auswahl (Optionen mit Komma trennen), optional als Pflichtfeld.
@@ -27,6 +27,12 @@ Das Portal funktioniert auf dem Handy genauso wie am Rechner.
 **Mail-Texte:** Anmeldung eingegangen, Du bist dabei, Warteliste, Erinnerung. Platzhalter werden pro Person ersetzt: `{name}`, `{titel}`, `{zeitraum}`, `{ort}`, `{betrag}`, `{empfaenger}`, `{iban}`, `{verwendungszweck}`, `{portal_link}`, `{login_link}`. „Standardtext wiederherstellen“ holt den Originaltext zurück.
 
 **Einstellungen → Ablaufplan:** Punkte mit Tag, Uhrzeit, Titel und optionaler Beschreibung anlegen; mit ↑ ↓ sortieren. Erscheint auf „Info“ und in der Kalender-Datei.
+
+**Einstellungen → FAQ & Haus:** Inhalte der Seite „FAQ & Haus“. Drei Arten:
+- **FAQ-Frage:** Titel = Frage, Text = Antwort (zum Aufklappen).
+- **Haus-Info:** z. B. Hausordnung, Spülmaschine (zum Aufklappen).
+- **Checkliste:** jede Zeile mit `- ` am Anfang wird ein Punkt zum Abhaken (z. B. „Checkliste vor der Abreise“). Die Haken speichert jedes Handy für sich.
+Bearbeiten, mit ↑ ↓ sortieren, löschen. Wandert bei „Neue Ausgabe“ mit ins nächste Jahr. Die FAQ-Antworten nennen Preis, Fristen und Plätze als Text – wenn sich das in den Einstellungen ändert, hier mit anpassen.
 
 **Einstellungen → Rollen:** Personen zu **Orga-Helfer** oder **Admin** machen. Die eigene Rolle kannst du dort nicht ändern (damit sich niemand aussperrt).
 
@@ -65,7 +71,7 @@ Ab dem Tag nach dem Ende können alle auf „Mein Lomitz“ wählen, ob übriges
 ## 6. Nächstes Jahr
 
 **Einstellungen → ganz unten „Neue Ausgabe“:** Kurzname, Titel und Termin sind fürs nächste Jahr vorausgefüllt. „Neue Ausgabe anlegen“ → bestätigen.
-- **Übernommen:** alle Einstellungen, Bankdaten, Texte, Formularfragen, Mail-Texte, Ablaufplan (auf die neuen Tage verschoben, auch die Fristen).
+- **Übernommen:** alle Einstellungen, Bankdaten, Texte, Formularfragen, Mail-Texte, FAQ & Haus, Ablaufplan (auf die neuen Tage verschoben, auch die Fristen).
 - **Startet leer:** Anmeldungen, Einladungslinks, mitgebrachte Spiele, Neuigkeiten.
 - **Bleibt:** alle Accounts, Rollen und die privaten Spielesammlungen.
 Danach Einstellungen kurz durchsehen und neue Einladungslinks anlegen.
@@ -75,7 +81,8 @@ Danach Einstellungen kurz durchsehen und neue Einladungslinks anlegen.
 - **Mein Lomitz:** Status, Beitrag, Überweisungsdaten (sobald dabei), eigene Spiele, Absagen (nach dem Stichtag mit Kostenhinweis), nach dem Event die Restgeld-Wahl.
 - **Spiele:** alle mitgebrachten Spiele mit Bild, Spielerzahl, Dauer, Komplexität; Filter; „Will ich spielen“ / „Kann ich erklären“.
 - **Sammlung:** eigene Spiele über die Jahre; Haken „bringe ich mit“. Wer seine Sammlung „für andere sichtbar“ macht, bei dem können sich andere Spiele wünschen.
-- **Info:** Infotext, Ablaufplan, FAQ, wer dabei ist, Knopf „In den Kalender“.
+- **Info:** Infotext, Ablaufplan, wer dabei ist, Knopf „In den Kalender“.
+- **FAQ & Haus:** häufige Fragen, Hausordnung, Spülmaschine, Checkliste vor der Abreise zum Abhaken.
 - **Meine Angaben:** Formularantworten ändern, Passwort festlegen, Account löschen.
 
 ## 8. Wenn etwas hakt

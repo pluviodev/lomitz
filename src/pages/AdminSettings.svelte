@@ -187,9 +187,7 @@
       <h2>Texte</h2>
       <label class="label" for="im">Infotext (Anfahrt, Mitbringen …)</label>
       <textarea id="im" class="input" rows="8" bind:value={f.info_md}></textarea>
-      <label class="label mt" for="fq">FAQ</label>
-      <textarea id="fq" class="input" rows="8" bind:value={f.faq_md}></textarea>
-      <p class="hint">Markdown: ## Überschrift, **fett**, - Liste, [Linktext](https://…)</p>
+      <p class="hint">Markdown: ## Überschrift, **fett**, - Liste, [Linktext](https://…). FAQ, Hausordnung und Checklisten pflegst du im Reiter „FAQ &amp; Haus“.</p>
 
       <button class="btn save" type="submit">Einstellungen speichern</button>
       {#if msg}<p class={msg.ok ? 'notice' : 'err'} role="status">{msg.text}</p>{/if}

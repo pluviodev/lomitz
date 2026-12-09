@@ -4,6 +4,7 @@ import type { Answers } from './core/form.ts';
 import type { Interest, InterestKind, PoolGame } from './core/games.ts';
 import type { ScheduleItem } from './core/schedule.ts';
 import type { CollectionItem, Wish } from './core/collection.ts';
+import type { InfoSection } from './core/sections.ts';
 
 export type Edition = EditionCore & {
   id: string; is_active: boolean; address: string; info_md: string; faq_md: string; reminder_days_before: number;
@@ -108,4 +109,10 @@ export async function myCollectionPublic(): Promise<boolean> {
   const { data: u } = await supabase.auth.getUser();
   const { data } = await supabase.from('profiles').select('collection_public').eq('id', u.user!.id).single();
   return !!data?.collection_public;
+}
+
+export async function loadSections(editionId: string): Promise<InfoSection[]> {
+  const { data, error } = await supabase.from('info_sections').select('*').eq('edition_id', editionId);
+  if (error) throw error;
+  return (data ?? []) as InfoSection[];
 }

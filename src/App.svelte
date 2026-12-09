@@ -12,6 +12,8 @@
   import Games from './pages/Games.svelte';
   import AddGame from './pages/AddGame.svelte';
   import Info from './pages/Info.svelte';
+  import FaqHouse from './pages/FaqHouse.svelte';
+  import AdminSections from './pages/AdminSections.svelte';
   import Collection from './pages/Collection.svelte';
   import News from './pages/News.svelte';
   import OrgaList from './pages/OrgaList.svelte';
@@ -46,6 +48,8 @@
   <Collection />
 {:else if route.name === 'info'}
   <Info />
+{:else if route.name === 'faq'}
+  <FaqHouse />
 {:else if route.name === 'news'}
   <News />
 {:else if route.name === 'details'}
@@ -56,6 +60,8 @@
   <AdminSettings />
 {:else if route.name === 'admin-schedule' && auth.profile?.role === 'admin'}
   <AdminSchedule />
+{:else if route.name === 'admin-faq' && auth.profile?.role === 'admin'}
+  <AdminSections />
 {:else if route.name === 'admin-roles' && auth.profile?.role === 'admin'}
   <AdminRoles />
 {:else if route.name === 'admin-broadcast' && auth.profile?.role === 'admin'}

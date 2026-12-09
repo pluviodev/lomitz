@@ -64,10 +64,7 @@
       <p class="muted">Der Ablaufplan kommt noch.</p>
     {/each}
 
-    {#if edition.faq_md.trim()}
-      <h2>FAQ</h2>
-      <Markdown md={edition.faq_md} />
-    {/if}
+    <a class="faqlink" href="#/faq">FAQ, Hausordnung und Checkliste vor der Abreise →</a>
 
     <h2>Wer ist dabei ({names.length})</h2>
     {#if names.length}
@@ -85,6 +82,7 @@
   .slot { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); max-width: 680px; }
   .time { font-weight: 800; }
   .slot :global(.md) { font-size: 14px; margin-top: 2px; }
+  .faqlink { display: inline-flex; align-items: center; min-height: 40px; margin-top: 18px; font-weight: 800; }
   .names { font-weight: 600; max-width: 680px; }
   .muted { opacity: .7; }
 </style>

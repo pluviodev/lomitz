@@ -47,3 +47,10 @@ describe('M4-Routen', () => {
 describe('Sammlung', () => {
   it('/sammlung', () => expect(parseRoute('#/sammlung')).toEqual({ name: 'collection' }));
 });
+
+describe('FAQ & Haus', () => {
+  it('/faq und /admin/faq', () => {
+    expect(parseRoute('#/faq')).toEqual({ name: 'faq' });
+    expect(parseRoute('#/admin/faq')).toEqual({ name: 'admin-faq' });
+  });
+});

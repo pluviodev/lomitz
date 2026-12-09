@@ -8,6 +8,8 @@ export type Route =
   | { name: 'add-game'; link: string | null }
   | { name: 'collection' }
   | { name: 'info' }
+  | { name: 'faq' }
+  | { name: 'admin-faq' }
   | { name: 'news' }
   | { name: 'orga-list' }
   | { name: 'admin-broadcast' }
@@ -24,6 +26,8 @@ const FIXED: Record<string, Route> = {
   '/spiele/neu': { name: 'add-game', link: null },
   '/sammlung': { name: 'collection' },
   '/info': { name: 'info' },
+  '/faq': { name: 'faq' },
+  '/admin/faq': { name: 'admin-faq' },
   '/neuigkeiten': { name: 'news' },
   '/orga/teilnehmer': { name: 'orga-list' },
   '/admin/rundmail': { name: 'admin-broadcast' },
