@@ -213,3 +213,48 @@ describe('broadcast', () => {
     expect(log).toEqual([{ kind: 'broadcast', subject: 'Hallo Test Admin' }]);
   });
 });
+
+describe('reminder', () => {
+  let testEdition = '';
+  afterAll(async () => {
+    if (testEdition) await service.from('editions').delete().eq('id', testEdition);
+  });
+  const isoIn = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
+  it('ohne Geheimnis und ohne Admin → 403', async () => {
+    expect((await fn('reminder', {})).status).toBe(403);
+  });
+  it('fällige Ausgabe: einmal an alle „dabei“, beim zweiten Mal nicht mehr', async () => {
+    const token = await login(mail('admin'), 'admin');
+    const { data: ed, error } = await service.from('editions')
+      .insert({ slug: `rem-${stamp}`, title: 'Erinnerungs-Test', starts_on: isoIn(3), ends_on: isoIn(4), reminder_days_before: 7 })
+      .select('id').single();
+    if (error) throw error;
+    testEdition = ed.id;
+    const me = (await profileId(mail('admin')))!;
+    await service.from('registrations').insert({ edition_id: testEdition, profile_id: me, status: 'confirmed' });
+
+    const r1 = await fn('reminder', { edition_id: testEdition }, token);
+    expect(r1.body).toEqual({ ok: true, due: true, total: 1, sent: 0, failed: 0, skipped: 1 });
+    const r2 = await fn('reminder', { edition_id: testEdition }, token);
+    expect(r2.body).toEqual({ ok: true, due: false });
+    const { data: log } = await service.from('mail_log').select('kind').eq('edition_id', testEdition);
+    expect(log).toEqual([{ kind: 'reminder' }]);
+  });
+});
+
+describe('set-status resend', () => {
+  it('schickt die Mail zum aktuellen Status erneut', async () => {
+    const token = await login(mail('admin'), 'admin');
+    const { data: ed } = await service.from('editions')
+      .insert({ slug: `rs-${stamp}`, title: 'Resend-Test', starts_on: '2030-06-01', ends_on: '2030-06-02' }).select('id').single();
+    const me = (await profileId(mail('admin')))!;
+    const { data: reg } = await service.from('registrations')
+      .insert({ edition_id: ed!.id, profile_id: me, status: 'confirmed' }).select('id').single();
+    const r = await fn('set-status', { registration_id: reg!.id, resend: true }, token);
+    expect(r.body).toMatchObject({ ok: true, mail: 'skipped' });
+    const { data: log } = await service.from('mail_log').select('kind').eq('edition_id', ed!.id);
+    expect(log).toEqual([{ kind: 'confirmed' }]);
+    await service.from('editions').delete().eq('id', ed!.id);
+  });
+});

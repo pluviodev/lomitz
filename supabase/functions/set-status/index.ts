@@ -11,19 +11,22 @@ type Target = typeof ALLOWED[number];
 serve(async (req) => {
   const me = await caller(req);
   if (!me || me.role !== 'admin') return json({ error: 'forbidden' }, 403);
-  const { registration_id, status } = await req.json().catch(() => ({}));
-  if (!ALLOWED.includes(status)) return json({ error: 'bad_status' }, 400);
-
+  const { registration_id, status: wanted, resend } = await req.json().catch(() => ({}));
+  if (resend !== true && !ALLOWED.includes(wanted)) return json({ error: 'bad_status' }, 400);
   const { data: reg } = await service.from('registrations')
     .select('id, status, edition_id, profile_id, amount, profiles(name, email)').eq('id', registration_id).maybeSingle();
   if (!reg) return json({ error: 'not_found' }, 404);
+  const status = resend === true ? reg.status : wanted;
+  if (!ALLOWED.includes(status)) return json({ error: 'bad_status' }, 400);
   const { data: ed } = await service.from('editions').select('*').eq('id', reg.edition_id).single();
   const edition = ed as EditionCore & { id: string };
 
   let mail: SendResult | 'none' = 'none';
-  if (reg.status !== status) {
-    const { error } = await service.from('registrations').update({ status, cancelled_at: null }).eq('id', reg.id);
-    if (error) throw error;
+  if (reg.status !== status || resend === true) {
+    if (reg.status !== status) {
+      const { error } = await service.from('registrations').update({ status, cancelled_at: null }).eq('id', reg.id);
+      if (error) throw error;
+    }
     if (status === 'confirmed' || status === 'waitlist') {
       const p = reg.profiles as unknown as { name: string; email: string };
       const m = buildMail(status as Exclude<Target, 'registered'>, edition.mail_templates,
