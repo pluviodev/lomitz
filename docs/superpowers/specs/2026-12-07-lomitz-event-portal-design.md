@@ -108,7 +108,7 @@ editions        id, slug ('2027'), title, starts_on, ends_on, location, address,
                 eigene Fragen), is_active, created_at
 schedule_items  id, edition_id, day (date), time (text), title, description, sort
 profiles        id (= auth.users.id), name, email, role ('participant'|'helper'|'admin'),
-                created_at
+                collection_public (Standard false), created_at
 invites         id, edition_id, code (zufällig, 10+ Zeichen), label, kind ('returning'|'normal'),
                 max_uses (null = unbegrenzt), use_count, disabled, created_at
 registrations   id, edition_id, profile_id, invite_id, is_returning, registered_at,
@@ -118,7 +118,10 @@ registrations   id, edition_id, profile_id, invite_id, is_returning, registered_
                 UNIQUE(edition_id, profile_id)
 games           bgg_id PK, name, year, image_url, thumb_url, min_players, max_players,
                 playing_time, weight, fetched_at
-brought_games   id, registration_id, bgg_id (oder free_name ohne BGG-Treffer), note
+collection_games id, profile_id, bgg_id (oder free_name ohne BGG-Treffer), note, created_at
+                (Sammlung, ohne Ausgabe; ein BGG-Spiel einmal pro Person)
+brought_games   id, registration_id, collection_id, created_at (Spieldaten aus der Sammlung)
+game_wishes     collection_game_id, edition_id, profile_id, created_at
 game_interest   brought_game_id, profile_id, kind ('play'|'teach'), PK über alle drei
 news            id, edition_id, title, body_md, author_id, created_at
 mail_log        id, edition_id, kind, to_profile_id, subject, sent_at, error
