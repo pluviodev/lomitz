@@ -44,3 +44,8 @@ export function daysOf(start: string, end: string): string[] {
   }
   return out;
 }
+
+export function addDays(iso: string, n: number): string {
+  const { d, m, y } = parts(iso);
+  return new Date(Date.UTC(y, m - 1, d) + n * 86_400_000).toISOString().slice(0, 10);
+}

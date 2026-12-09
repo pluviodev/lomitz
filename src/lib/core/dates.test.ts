@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysOf, formatDateRange, formatDayLabel } from './dates';
+import { addDays, daysOf, formatDateRange, formatDayLabel } from './dates';
 
 describe('formatDateRange', () => {
   it('gleicher Monat', () => {
@@ -39,5 +39,13 @@ describe('daysOf', () => {
   });
   it('höchstens 31 Tage', () => {
     expect(daysOf('2027-01-01', '2027-12-31')).toHaveLength(31);
+  });
+});
+
+describe('addDays', () => {
+  it('vor und zurück, über Monats- und Jahresgrenzen', () => {
+    expect(addDays('2027-03-11', -7)).toBe('2027-03-04');
+    expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
+    expect(addDays('2027-12-31', 1)).toBe('2028-01-01');
   });
 });
