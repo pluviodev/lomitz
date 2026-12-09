@@ -119,17 +119,18 @@
               <b>{gameTitle(g)}</b>
               <span>
                 {playCount(g.id) ? `${playCount(g.id)} wollen spielen · ` : ''}
-                {#if !g.bgg_id}<a href={`#/spiele/verknuepfen/${g.id}`}>mit BGG verknüpfen</a> · {/if}
-                <button class="lnk" onclick={() => removeGame(g.id)}>entfernen</button>
+                {#if !g.bgg_id}<a href={`#/spiele/verknuepfen/${g.collection_id}`}>mit BGG verknüpfen</a> · {/if}
+                <button class="lnk" onclick={() => removeGame(g.id)}>nicht mitbringen</button>
               </span>
             </div>
           {:else}
-            <p>Noch keine Spiele eingetragen.</p>
+            <p>Du bringst noch keine Spiele mit.</p>
           {/each}
         </div>
         {#if reg && reg.status !== 'cancelled'}
           <a class="add" href="#/spiele/neu">+ Spiel eintragen</a>
         {/if}
+        <a class="col" href="#/sammlung">Meine Sammlung →</a>
       </section>
     </div>
   {/if}
@@ -155,6 +156,7 @@
   .mg b { font-weight: 800; font-size: 17px; }
   .mg span { font-size: 13px; opacity: .75; }
   .lnk { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+  .col { display: inline-block; margin-top: 10px; font-weight: 800; font-size: 13px; }
   .add { display: block; margin-top: 14px; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
   @media (min-width: 700px) {
     .head { height: 210px; padding: 0 40px 26px; }
