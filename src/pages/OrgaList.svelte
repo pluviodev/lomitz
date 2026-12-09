@@ -76,6 +76,7 @@
       {#if open === r.id}
         <div class="answers">
           <div class="row"><span>Mail</span><b>{r.profiles.email}</b></div>
+          {#if r.leftover_choice}<div class="row"><span>Restgeld</span><b>{r.leftover_choice === 'refund' ? 'zurück' : 'spenden'}</b></div>{/if}
           {#each qs as q (q.key)}
             <div class="row"><span>{q.label}</span><b>{answerText(q, r.answers[q.key]) || '–'}</b></div>
           {/each}

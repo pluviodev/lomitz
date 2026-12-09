@@ -18,6 +18,7 @@ export type Registration = RegCore & {
   paid_at: string | null;
   answers: Answers;
   cancelled_at: string | null;
+  leftover_choice: 'refund' | 'donate' | null;
 };
 
 export async function activeEdition(): Promise<Edition> {

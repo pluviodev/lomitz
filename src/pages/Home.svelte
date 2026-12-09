@@ -8,7 +8,7 @@
   import { activeEdition, myRegistration, type Edition, type Registration } from '../lib/data';
   import { formatDateRange, formatDateTime } from '../lib/core/dates.ts';
   import { amountFor, formatEuro, paymentReference } from '../lib/core/money.ts';
-  import { cancelFeeApplies } from '../lib/core/deadlines.ts';
+  import { cancelFeeApplies, leftoverOpen } from '../lib/core/deadlines.ts';
   import { STATUS_LABEL } from '../lib/core/types.ts';
   import { loadInterest, loadPool } from '../lib/data';
   import { gameTitle, type Interest, type PoolGame } from '../lib/core/games.ts';
@@ -55,6 +55,12 @@
   const playCount = (id: string) => interest.filter((i) => i.brought_game_id === id && i.kind === 'play').length;
 
   const amount = $derived(reg && edition ? Number(reg.amount ?? amountFor(reg.price_category, edition)) : 0);
+  const showLeftover = $derived(!!reg && !!edition && reg.status === 'confirmed' && leftoverOpen(new Date(), edition));
+  async function chooseLeftover(choice: 'refund' | 'donate') {
+    const { data, error } = await supabase.from('registrations').update({ leftover_choice: choice })
+      .eq('id', reg!.id).select('*').single();
+    if (!error) reg = data as Registration;
+  }
   const feeApplies = $derived(edition ? cancelFeeApplies(new Date(), edition) : false);
 </script>
 
@@ -84,6 +90,15 @@
             {/if}
             <div class="row"><span>Angemeldet am</span><b>{formatDateTime(reg.registered_at)}</b></div>
           </div>
+          {#if showLeftover}
+            <div class="leftover">
+              <b>Restgeld</b> – falls von deinem Beitrag etwas übrig bleibt:
+              <div class="lo-btns">
+                <button class="btn" class:btn-o={reg.leftover_choice !== 'refund'} onclick={() => chooseLeftover('refund')}>Zurück überweisen</button>
+                <button class="btn" class:btn-o={reg.leftover_choice !== 'donate'} onclick={() => chooseLeftover('donate')}>Spenden</button>
+              </div>
+            </div>
+          {/if}
           {#if reg.status === 'confirmed' && !reg.paid}
             <div class="pay">
               {#if edition.bank_iban}
@@ -146,6 +161,9 @@
   .st.off { background: transparent; box-shadow: inset 0 0 0 2.5px var(--ink); }
   .hint { margin: 10px 0 0; font-size: 14px; }
   .rows { margin-top: 14px; }
+  .leftover { margin-top: 16px; font-size: 14px; }
+  .lo-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .lo-btns .btn { width: auto; padding: 11px 14px; font-size: 12px; }
   .pay { background: var(--ink); color: #fff; padding: 14px 16px; margin-top: 14px; font-size: 14px; line-height: 1.6; border-radius: 4px; }
   .pay b { color: var(--lime); }
   .cancel { margin-top: 18px; width: auto; padding: 10px 18px; }
