@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateRange } from './dates';
+import { daysOf, formatDateRange, formatDayLabel } from './dates';
 
 describe('formatDateRange', () => {
   it('gleicher Monat', () => {
@@ -22,5 +22,22 @@ describe('formatDateTime', () => {
   it('Berliner Zeit, deutsch', () => {
     expect(formatDateTime('2027-01-10T12:00:00Z')).toBe('10.01.2027, 13:00');
     expect(formatDateTime('2027-07-10T12:00:00Z')).toBe('10.07.2027, 14:00');
+  });
+});
+
+describe('formatDayLabel', () => {
+  it('Wochentag + Datum', () => {
+    expect(formatDayLabel('2027-03-11')).toBe('Donnerstag, 11. März');
+    expect(formatDayLabel('2027-03-14')).toBe('Sonntag, 14. März');
+  });
+});
+
+describe('daysOf', () => {
+  it('alle Tage inklusive Ende, auch über Monatsgrenze', () => {
+    expect(daysOf('2027-03-11', '2027-03-14')).toEqual(['2027-03-11', '2027-03-12', '2027-03-13', '2027-03-14']);
+    expect(daysOf('2027-02-27', '2027-03-01')).toEqual(['2027-02-27', '2027-02-28', '2027-03-01']);
+  });
+  it('höchstens 31 Tage', () => {
+    expect(daysOf('2027-01-01', '2027-12-31')).toHaveLength(31);
   });
 });

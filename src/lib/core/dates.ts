@@ -24,3 +24,23 @@ const dateTime = new Intl.DateTimeFormat('de-DE', {
 export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
+
+const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+/** "Donnerstag, 11. März" – rechnet in UTC, damit keine Zeitzone den Tag verschiebt. */
+export function formatDayLabel(iso: string): string {
+  const { d, m, y } = parts(iso);
+  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d}. ${MONTHS[m - 1]}`;
+}
+
+/** Alle Tage von start bis end (inklusive), höchstens 31. */
+export function daysOf(start: string, end: string): string[] {
+  const { d, m, y } = parts(start);
+  const out: string[] = [];
+  for (let t = Date.UTC(y, m - 1, d); out.length < 31; t += 86_400_000) {
+    const iso = new Date(t).toISOString().slice(0, 10);
+    out.push(iso);
+    if (iso >= end) break;
+  }
+  return out;
+}
