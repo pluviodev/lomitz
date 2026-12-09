@@ -6,6 +6,7 @@
   import { freeSeats, hasPriority, nextFromWaitlist, sortForAdmission } from '../lib/core/admission.ts';
   import { STATUS_ADMIN, type RegStatus } from '../lib/core/types.ts';
   import { formatDateTime } from '../lib/core/dates.ts';
+  import { lastMailProblem, type MailLogRow } from '../lib/core/mail.ts';
 
   type Row = Registration & { profiles: { name: string; email: string } };
 
@@ -14,6 +15,7 @@
   let busy = $state<string | null>(null);
   let message = $state<string | null>(null);
   let confirmDel = $state<string | null>(null);
+  let logs = $state<MailLogRow[]>([]);
 
   onMount(async () => {
     edition = await activeEdition();
@@ -23,6 +25,18 @@
   async function load() {
     const { data } = await supabase.from('registrations').select('*, profiles(name, email)').eq('edition_id', edition!.id);
     regs = (data ?? []) as Row[];
+    const { data: ml } = await supabase.from('mail_log').select('to_profile_id, kind, error, sent_at').eq('edition_id', edition!.id);
+    logs = (ml ?? []) as MailLogRow[];
+  }
+
+  const problemOf = (r: Row) => lastMailProblem(logs, r.profile_id);
+
+  async function resend(r: Row) {
+    busy = r.id;
+    const res = await callFunction<{ ok?: boolean; mail?: string }>('set-status', { registration_id: r.id, resend: true });
+    busy = null;
+    message = res.mail === 'sent' ? `Mail an ${r.profiles.name} ist raus.` : '⚠ Mail ging wieder nicht raus.';
+    await load();
   }
 
   const sorted = $derived(edition ? sortForAdmission(regs, edition) : []);
@@ -70,6 +84,13 @@
             <b>{r.profiles.name}</b>
             {#if r.is_orga}<span class="tag lime">Orga</span>{:else if hasPriority(r, edition)}<span class="tag lime">Stammgast</span>{:else if r.is_returning}<span class="tag">Stammgast, nach Frist</span>{/if}
             <div class="meta">{formatDateTime(r.registered_at)} · {r.profiles.email}</div>
+            {#if problemOf(r)}
+              <div class="mailerr">⚠ Mail ging nicht raus ({problemOf(r)?.error})
+                {#if r.status === 'confirmed' || r.status === 'waitlist'}
+                  <button class="lnk" disabled={busy === r.id} onclick={() => resend(r)}>erneut senden</button>
+                {:else}– bitte selbst Bescheid geben{/if}
+              </div>
+            {/if}
           </div>
           <span class="tag" class:lime={r.status === 'confirmed'}>{STATUS_ADMIN[r.status]}</span>
         </div>
@@ -122,6 +143,7 @@
   .meta { font-size: 13px; opacity: .7; }
   .acts { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
   .acts .btn { width: auto; padding: 9px 14px; font-size: 12px; }
+  .mailerr { font-size: 13px; font-weight: 700; color: #9b1c1c; margin-top: 4px; }
   .lnk { background: none; border: 0; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 13px; }
   .tag { margin-left: 6px; }
   .really { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding: 8px 10px; background: rgba(207, 232, 74, .35); font-size: 14px; font-weight: 600; }

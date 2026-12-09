@@ -35,6 +35,7 @@
   onMount(async () => {
     const e = await activeEdition();
     edition = e;
+    prefillNew();
     f = {
       title: e.title, starts_on: e.starts_on, ends_on: e.ends_on, location: e.location, address: e.address,
       capacity: e.capacity, price_regular: Number(e.price_regular),
@@ -91,6 +92,31 @@
   async function saveMails() {
     const { error } = await supabase.from('editions').update({ mail_templates: mails }).eq('id', edition!.id);
     mailMsg = error ? 'Speichern hat nicht geklappt.' : 'Mail-Texte gespeichert.';
+  }
+
+  let nSlug = $state('');
+  let nTitle = $state('');
+  let nStart = $state('');
+  let nEnd = $state('');
+  let nConfirm = $state(false);
+  let nMsg = $state<string | null>(null);
+
+  function prefillNew() {
+    const next = String(Number(edition!.starts_on.slice(0, 4)) + 1);
+    nSlug = next;
+    nTitle = edition!.title.replace(/\d{4}/, next);
+    nStart = next + edition!.starts_on.slice(4);
+    nEnd = next + edition!.ends_on.slice(4);
+  }
+
+  async function createEdition() {
+    nMsg = null;
+    if (!nSlug.trim() || !nTitle.trim() || !nStart || !nEnd || nEnd < nStart) { nMsg = 'Bitte Kurzname, Titel und gültigen Zeitraum eintragen.'; return; }
+    const { error } = await supabase.rpc('new_edition', {
+      p_source: edition!.id, p_slug: nSlug, p_title: nTitle, p_starts: nStart, p_ends: nEnd, p_activate: true,
+    });
+    if (error) { nMsg = error.code === '23505' ? 'Den Kurznamen gibt es schon.' : 'Anlegen hat nicht geklappt.'; nConfirm = false; return; }
+    location.reload();
   }
 
   const TYPES: { t: QuestionType; l: string }[] = [{ t: 'text', l: 'Text' }, { t: 'bool', l: 'Ja/Nein' }, { t: 'choice', l: 'Auswahl' }];
@@ -213,6 +239,27 @@
     {/each}
     <button class="btn save" onclick={saveMails}>Mail-Texte speichern</button>
     {#if mailMsg}<p class="notice" role="status">{mailMsg}</p>{/if}
+
+    <h2>Neue Ausgabe</h2>
+    <div class="box">
+      <p class="hint">Legt die nächste Ausgabe an und macht sie aktiv. Übernommen werden Einstellungen, Bankdaten, Texte, Formularfragen, Mail-Texte und der Ablaufplan (auf die neuen Tage verschoben). Anmeldungen, Einladungslinks und mitgebrachte Spiele starten leer; Sammlungen und Accounts bleiben. Die alte Ausgabe bleibt für Admins gespeichert.</p>
+      <div class="two">
+        <div><label class="label" for="ns">Kurzname</label><input id="ns" class="input" bind:value={nSlug} /></div>
+        <div><label class="label" for="nt2">Titel</label><input id="nt2" class="input" bind:value={nTitle} /></div>
+        <div><label class="label" for="na">Start</label><input id="na" class="input" type="date" bind:value={nStart} /></div>
+        <div><label class="label" for="ne">Ende</label><input id="ne" class="input" type="date" bind:value={nEnd} /></div>
+      </div>
+      {#if !nConfirm}
+        <button class="btn" onclick={() => (nConfirm = true)}>Neue Ausgabe anlegen</button>
+      {:else}
+        <p><b>Wirklich?</b> Danach ist „{nTitle}“ aktiv und „{edition?.title}“ archiviert.</p>
+        <div class="row-btns">
+          <button class="btn" onclick={createEdition}>Ja, anlegen</button>
+          <button class="btn btn-o" onclick={() => (nConfirm = false)}>Abbrechen</button>
+        </div>
+      {/if}
+      {#if nMsg}<p class="err" role="alert">{nMsg}</p>{/if}
+    </div>
   {/if}
 </main>
 
@@ -235,4 +282,6 @@
   .q { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .lnk { background: none; border: 0; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 13px; justify-self: start; }
   .notice { margin-top: 12px; }
+  .row-btns { display: flex; gap: 10px; }
+  .row-btns .btn { width: auto; padding: 11px 18px; }
 </style>
