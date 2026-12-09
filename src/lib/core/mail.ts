@@ -28,9 +28,16 @@ export const DEFAULT_MAILS: Record<MailKind, MailTemplate> = {
       'Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.\n\n' +
       'Portal: {portal_link}' + GRUSS,
   },
+  reminder: {
+    subject: 'Bald geht’s los – {titel}',
+    body:
+      'Moin {name},\n\nbald ist es so weit: {titel} ({zeitraum}) in {ort}.\n\n' +
+      'Ablaufplan, Infos zur Anreise und alle Spiele findest du im Portal: {portal_link}\n' +
+      'Pack deine Spiele ein!' + GRUSS,
+  },
 };
 
-type MailEdition = Pick<EditionCore, 'title' | 'starts_on' | 'ends_on' | 'bank_recipient' | 'bank_iban' | 'payment_reference_pattern' | 'price_regular'>;
+type MailEdition = Pick<EditionCore, 'title' | 'location' | 'address' | 'starts_on' | 'ends_on' | 'bank_recipient' | 'bank_iban' | 'payment_reference_pattern' | 'price_regular'>;
 
 export function mailVars(
   e: MailEdition, o: { name: string; amount?: number; loginLink?: string; portalLink: string },
@@ -38,6 +45,7 @@ export function mailVars(
   return {
     name: o.name,
     titel: e.title,
+    ort: [e.location, e.address].filter(Boolean).join(', '),
     zeitraum: formatDateRange(e.starts_on, e.ends_on),
     betrag: formatEuro(o.amount ?? Number(e.price_regular)),
     empfaenger: e.bank_recipient,
@@ -53,4 +61,16 @@ export function buildMail(
 ): { subject: string; text: string } {
   const t = custom?.[kind] ?? DEFAULT_MAILS[kind];
   return { subject: renderTemplate(t.subject, vars), text: renderTemplate(t.body, vars) };
+}
+
+export interface MailLogRow { to_profile_id: string | null; kind: string; error: string | null; sent_at: string }
+
+const STATUS_MAILS = ['registered', 'confirmed', 'waitlist'];
+
+/** Letzte Status-Mail der Person, falls sie wirklich nicht rausging (Testadressen zählen nicht). */
+export function lastMailProblem(logs: MailLogRow[], profileId: string): MailLogRow | null {
+  const last = logs
+    .filter((l) => l.to_profile_id === profileId && STATUS_MAILS.includes(l.kind))
+    .sort((a, b) => b.sent_at.localeCompare(a.sent_at))[0];
+  return last?.error && !last.error.startsWith('Testadresse') ? last : null;
 }

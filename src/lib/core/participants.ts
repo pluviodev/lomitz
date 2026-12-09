@@ -10,6 +10,7 @@ export interface OrgaRow extends RegCore {
   paid: boolean;
   paid_at: string | null;
   answers: Answers;
+  leftover_choice: 'refund' | 'donate' | null;
   profiles: { name: string; email: string };
 }
 
@@ -38,16 +39,18 @@ export function rowAmount(r: OrgaRow, e: Pick<EditionCore, 'price_regular' | 'pr
   return Number(r.amount ?? amountFor(r.price_category, e));
 }
 
+const LEFTOVER = { refund: 'zurück', donate: 'spenden' } as const;
+
 const group = (r: OrgaRow) => (r.is_orga ? 'Orga' : r.is_returning ? 'Stammgast' : '');
 
 export function exportTable(
   rows: OrgaRow[], qs: Question[], e: Pick<EditionCore, 'price_regular' | 'price_reduced'>,
 ): string[][] {
   return [
-    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', ...qs.map((q) => q.label)],
+    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld', ...qs.map((q) => q.label)],
     ...rows.map((r) => [
       r.profiles.name, r.profiles.email, STATUS_ADMIN[r.status], group(r),
-      String(rowAmount(r, e)).replace('.', ','), r.paid ? 'ja' : 'nein',
+      String(rowAmount(r, e)).replace('.', ','), r.paid ? 'ja' : 'nein', r.leftover_choice ? LEFTOVER[r.leftover_choice] : '',
       ...qs.map((q) => answerText(q, r.answers[q.key])),
     ]),
   ];
@@ -57,5 +60,5 @@ const cell = (s: string) => (/[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` :
 
 /** CSV für Excel: Semikolon, CRLF, UTF-8-BOM. */
 export function toCsv(table: string[][]): string {
-  return '﻿' + table.map((r) => r.map(cell).join(';')).join('\r\n');
+  return '\uFEFF' + table.map((r) => r.map(cell).join(';')).join('\r\n');
 }

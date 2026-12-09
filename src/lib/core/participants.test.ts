@@ -5,7 +5,7 @@ import { buildQuestions } from './form.ts';
 const row = (name: string, o: Partial<OrgaRow> = {}): OrgaRow => ({
   id: name, profile_id: `p-${name}`, status: 'confirmed', is_orga: false, is_returning: false,
   registered_at: '2027-01-01T10:00:00Z', price_category: 'regular', amount: null, paid: false, paid_at: null,
-  answers: {}, profiles: { name, email: `${name.toLowerCase()}@x.de` }, ...o,
+  answers: {}, leftover_choice: null, profiles: { name, email: `${name.toLowerCase()}@x.de` }, ...o,
 });
 const all: ListFilter = { status: 'all', paid: 'all', cooking: false, children: false };
 const e = { price_regular: 80, price_reduced: 60 };
@@ -50,18 +50,18 @@ describe('exportTable', () => {
     const qs = buildQuestions({ fixed: { cooking: true, children: true, reduced: false, notes: true }, custom: [] },
       { price_reduced: null, reduced_label: '' });
     const t = exportTable([
-      row('Mara', { is_returning: true, paid: true, answers: { cooking: true, children: '1', notes: 'vegan' } }),
+      row('Mara', { is_returning: true, paid: true, leftover_choice: 'donate', answers: { cooking: true, children: '1', notes: 'vegan' } }),
       row('Lu', { is_orga: true, price_category: 'reduced', amount: 62.5 }),
     ], qs, e);
-    expect(t[0]).toEqual(['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt',
+    expect(t[0]).toEqual(['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld',
       'Ich helfe beim Kochen mit', 'Kinder, die mitkommen', 'Anmerkungen (z. B. Unverträglichkeiten)']);
-    expect(t[1]).toEqual(['Mara', 'mara@x.de', 'Dabei', 'Stammgast', '80', 'ja', 'ja', '1', 'vegan']);
-    expect(t[2]).toEqual(['Lu', 'lu@x.de', 'Dabei', 'Orga', '62,5', 'nein', 'nein', '', '']);
+    expect(t[1]).toEqual(['Mara', 'mara@x.de', 'Dabei', 'Stammgast', '80', 'ja', 'spenden', 'ja', '1', 'vegan']);
+    expect(t[2]).toEqual(['Lu', 'lu@x.de', 'Dabei', 'Orga', '62,5', 'nein', '', 'nein', '', '']);
   });
 });
 
 describe('toCsv', () => {
   it('Semikolon, Quoting, BOM, CRLF', () => {
-    expect(toCsv([['a', 'b;c'], ['x"y', 'z\nw']])).toBe('﻿a;"b;c"\r\n"x""y";"z\nw"');
+    expect(toCsv([['a', 'b;c'], ['x"y', 'z\nw']])).toBe('\uFEFFa;"b;c"\r\n"x""y";"z\nw"');
   });
 });

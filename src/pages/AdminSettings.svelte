@@ -27,6 +27,7 @@
     { kind: 'registered', label: 'Anmeldung eingegangen' },
     { kind: 'confirmed', label: 'Du bist dabei' },
     { kind: 'waitlist', label: 'Warteliste' },
+    { kind: 'reminder', label: 'Erinnerung vor dem Wochenende' },
   ];
   let mails = $state<Record<MailKind, MailTemplate> | null>(null);
   let mailMsg = $state<string | null>(null);
@@ -48,6 +49,7 @@
       registered: e.mail_templates?.registered ?? { ...DEFAULT_MAILS.registered },
       confirmed: e.mail_templates?.confirmed ?? { ...DEFAULT_MAILS.confirmed },
       waitlist: e.mail_templates?.waitlist ?? { ...DEFAULT_MAILS.waitlist },
+      reminder: e.mail_templates?.reminder ?? { ...DEFAULT_MAILS.reminder },
     };
   });
 
@@ -200,7 +202,7 @@
     </div>
 
     <h2>Mail-Texte</h2>
-    <p class="hint">Platzhalter: {'{name} {titel} {zeitraum} {betrag} {empfaenger} {iban} {verwendungszweck} {portal_link} {login_link}'}</p>
+    <p class="hint">Platzhalter: {'{name} {titel} {zeitraum} {ort} {betrag} {empfaenger} {iban} {verwendungszweck} {portal_link} {login_link}'}</p>
     {#each KINDS as k (k.kind)}
       <div class="box">
         <span class="label">{k.label}</span>

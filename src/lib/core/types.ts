@@ -1,6 +1,6 @@
 export type RegStatus = 'registered' | 'confirmed' | 'waitlist' | 'cancelled';
 export type PriceCategory = 'regular' | 'reduced';
-export type MailKind = 'registered' | 'confirmed' | 'waitlist';
+export type MailKind = 'registered' | 'confirmed' | 'waitlist' | 'reminder';
 export interface MailTemplate { subject: string; body: string }
 
 export type QuestionType = 'text' | 'bool' | 'choice';
@@ -22,6 +22,7 @@ export interface EditionCore {
   starts_on: string;
   ends_on: string;
   location: string;
+  address: string;
   capacity: number;
   price_regular: number;
   price_reduced: number | null;
