@@ -1,15 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Nav from '../components/Nav.svelte';
+  import { auth } from '../lib/session.svelte';
   import { supabase } from '../lib/supabase';
-  import { activeEdition, callFunction, loadPool, myRegistration, type Registration } from '../lib/data';
+  import { activeEdition, callFunction, loadCollections, loadPool, myRegistration, type Edition, type Registration } from '../lib/data';
   import type { BggHit } from '../lib/core/bgg.ts';
   import type { PoolGame } from '../lib/core/games.ts';
+  import { findInCollection, type CollectionItem } from '../lib/core/collection.ts';
 
   let { link }: { link: string | null } = $props();
 
+  let edition = $state<Edition | null>(null);
   let reg = $state<Registration | null>(null);
   let pool = $state<PoolGame[]>([]);
+  let items = $state<CollectionItem[]>([]);
   let ready = $state(false);
   let bggAvailable = $state(false);
   let q = $state('');
@@ -18,13 +22,17 @@
   let notice = $state<string | null>(null);
   let freeName = $state('');
   let saving = $state(false);
+  let bring = $state(true);
 
   const UNAVAILABLE = 'BoardGameGeek ist gerade nicht erreichbar – trag das Spiel unten einfach mit Namen ein.';
+  const me = $derived(auth.profile?.id ?? '');
+  const canBring = $derived(!!reg && reg.status !== 'cancelled');
 
   onMount(async () => {
-    const ed = await activeEdition();
-    reg = await myRegistration(ed.id);
-    pool = await loadPool(ed.id);
+    edition = await activeEdition();
+    reg = await myRegistration(edition.id);
+    pool = await loadPool(edition.id);
+    items = await loadCollections();
     const st = await callFunction<{ available?: boolean }>('bgg', { action: 'status' }).catch(() => ({ available: false }));
     bggAvailable = !!st.available;
     ready = true;
@@ -54,6 +62,26 @@
   }
 
   const owners = (id: number) => pool.filter((g) => g.bgg_id === id).map((g) => g.owner_name);
+  const inMine = (id: number) => !!findInCollection(items, me, id);
+
+  async function addToCollection(row: { bgg_id: number } | { free_name: string }): Promise<string | null> {
+    if ('bgg_id' in row) {
+      const ex = findInCollection(items, me, row.bgg_id);
+      if (ex) return ex.id;
+    }
+    const { data, error } = await supabase.from('collection_games').insert({ profile_id: me, ...row }).select('id').single();
+    return error ? null : (data.id as string);
+  }
+
+  async function finish(collectionId: string | null) {
+    if (!collectionId) { saving = false; notice = 'Speichern hat nicht geklappt.'; return; }
+    if (canBring && bring && !pool.some((g) => g.collection_id === collectionId)) {
+      const { error } = await supabase.from('brought_games').insert({ registration_id: reg!.id, collection_id: collectionId });
+      if (error) { saving = false; notice = 'In der Sammlung ist es, aber Mitbringen hat nicht geklappt.'; return; }
+    }
+    saving = false;
+    location.hash = '#/sammlung';
+  }
 
   async function pick(h: BggHit) {
     saving = true;
@@ -61,12 +89,14 @@
     const r = await callFunction<{ game?: unknown; error?: string }>('bgg', { action: 'thing', bgg_id: h.bgg_id })
       .catch(() => ({ error: 'x' }));
     if (r.error) { saving = false; notice = UNAVAILABLE; return; }
-    const { error } = link
-      ? await supabase.from('brought_games').update({ bgg_id: h.bgg_id, free_name: null }).eq('id', link)
-      : await supabase.from('brought_games').insert({ registration_id: reg!.id, bgg_id: h.bgg_id });
-    saving = false;
-    if (error) { notice = 'Speichern hat nicht geklappt.'; return; }
-    location.hash = '#/';
+    if (link) {
+      const { error } = await supabase.from('collection_games').update({ bgg_id: h.bgg_id, free_name: null }).eq('id', link);
+      saving = false;
+      if (error) { notice = error.code === '23505' ? 'Dieses Spiel ist schon in deiner Sammlung.' : 'Speichern hat nicht geklappt.'; return; }
+      location.hash = '#/sammlung';
+      return;
+    }
+    await finish(await addToCollection({ bgg_id: h.bgg_id }));
   }
 
   async function addFree(e: SubmitEvent) {
@@ -74,21 +104,22 @@
     const name = freeName.trim().slice(0, 120);
     if (!name) return;
     saving = true;
-    const { error } = await supabase.from('brought_games').insert({ registration_id: reg!.id, free_name: name });
-    saving = false;
-    if (error) { notice = 'Speichern hat nicht geklappt.'; return; }
-    location.hash = '#/';
+    await finish(await addToCollection({ free_name: name }));
   }
 </script>
 
-<Nav active="games" />
+<Nav active="collection" />
 <main class="page">
-  <h1 class="h-display">{link ? 'Mit BGG verknüpfen' : 'Spiel eintragen'}</h1>
+  <h1 class="h-display">{link ? 'Mit BGG verknüpfen' : 'Spiel hinzufügen'}</h1>
   {#if !ready}
     <p>Lädt …</p>
-  {:else if !reg || reg.status === 'cancelled'}
-    <p>Spiele eintragen kann nur, wer für diese Ausgabe angemeldet ist.</p>
   {:else}
+    {#if !link}
+      <p class="expl">Das Spiel kommt in deine Sammlung und bleibt dort auch für die nächsten Jahre.</p>
+      {#if canBring}
+        <label class="check"><input type="checkbox" bind:checked={bring} /> Bringe ich zu {edition?.title} mit</label>
+      {/if}
+    {/if}
     {#if bggAvailable}
       <label class="label" for="q">Bei BoardGameGeek suchen</label>
       <input id="q" class="input" placeholder="z. B. Cascadia" autocomplete="off" bind:value={q} />
@@ -99,6 +130,7 @@
           <li>
             <button class="hit" disabled={saving} onclick={() => pick(h)}>
               <b>{h.name}</b>{#if h.year} <span class="muted">({h.year})</span>{/if}
+              {#if inMine(h.bgg_id)}<span class="tag">in deiner Sammlung</span>{/if}
               {#if o.length}<span class="tag lime">schon da: {o.join(', ')}</span>{/if}
             </button>
           </li>
@@ -113,7 +145,7 @@
       <h2>{bggAvailable ? 'Nicht gefunden?' : 'Mit Namen eintragen'}</h2>
       <form class="free" onsubmit={addFree}>
         <input class="input" placeholder="Name des Spiels" bind:value={freeName} />
-        <button class="btn" type="submit" disabled={saving || !freeName.trim()}>Eintragen</button>
+        <button class="btn" type="submit" disabled={saving || !freeName.trim()}>Hinzufügen</button>
       </form>
     {/if}
   {/if}
@@ -126,4 +158,7 @@
   .muted { opacity: .65; font-size: 14px; }
   .free { display: grid; gap: 10px; max-width: 560px; }
   .input { max-width: 560px; }
+  .expl { max-width: 560px; margin: 0 0 10px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 0 0 18px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--ink); }
 </style>
