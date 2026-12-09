@@ -11,6 +11,7 @@
   import AdminAdmission from './pages/AdminAdmission.svelte';
   import Games from './pages/Games.svelte';
   import AddGame from './pages/AddGame.svelte';
+  import Info from './pages/Info.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -34,6 +35,8 @@
   <Games />
 {:else if route.name === 'add-game'}
   <AddGame link={route.link} />
+{:else if route.name === 'info'}
+  <Info />
 {:else if route.name === 'details'}
   <MyDetails />
 {:else if route.name === 'admin-invites' && auth.profile?.role === 'admin'}
