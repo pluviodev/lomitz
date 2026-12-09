@@ -15,6 +15,8 @@
   import News from './pages/News.svelte';
   import OrgaList from './pages/OrgaList.svelte';
   import AdminSettings from './pages/AdminSettings.svelte';
+  import AdminSchedule from './pages/AdminSchedule.svelte';
+  import AdminRoles from './pages/AdminRoles.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
 
@@ -48,6 +50,10 @@
   <OrgaList />
 {:else if route.name === 'admin-settings' && auth.profile?.role === 'admin'}
   <AdminSettings />
+{:else if route.name === 'admin-schedule' && auth.profile?.role === 'admin'}
+  <AdminSchedule />
+{:else if route.name === 'admin-roles' && auth.profile?.role === 'admin'}
+  <AdminRoles />
 {:else if route.name === 'admin-invites' && auth.profile?.role === 'admin'}
   <AdminInvites />
 {:else if route.name === 'admin-admission' && auth.profile?.role === 'admin'}
