@@ -16,15 +16,14 @@ Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielf
 
 ## Nächste Schritte
 
-1. **BGG-Token** (Antrag am 07.12. eingereicht): Token als Function-Secret `BGG_TOKEN` setzen (nie in Chat/Repo), dann `npm run test:rls` – der bgg-Test fragt dann echt CATAN/Cascadia ab – und Suche im Browser prüfen.
-2. **M4 Orga & Admin** – Plan schreiben, dann bauen: Einstellungen der Ausgabe (inkl. Bankdaten, Infotext, Fragen), Ablaufplan, Info/FAQ-Seite, Neuigkeiten, Teilnehmerliste + Export + Bezahlt-Haken, Rundmail, Rollen vergeben.
-3. **M5 Rund machen** – Erinnerungsmail, Kalender-Datei (.ics), neue Ausgabe anlegen, Restgeld-Wahl, Übergabe an den Orga-Chef.
-4. Kleinkram: Zusage-Mail einmal echt testen; deutsche Login-Mail-Vorlage (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen.
+1. **M4 Orga & Admin** – Plan schreiben, dann bauen: Einstellungen der Ausgabe (inkl. Bankdaten, Infotext, Fragen), Ablaufplan, Info/FAQ-Seite, Neuigkeiten, Teilnehmerliste + Export + Bezahlt-Haken, Rundmail, Rollen vergeben.
+2. **M5 Rund machen** – Erinnerungsmail, Kalender-Datei (.ics), neue Ausgabe anlegen, Restgeld-Wahl, Übergabe an den Orga-Chef.
+3. Kleinkram: Zusage-Mail einmal echt testen; deutsche Login-Mail-Vorlage (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen.
 
 ## Wo was liegt
 
 - **Spec:** `docs/superpowers/specs/2026-12-07-lomitz-event-portal-design.md`
-- **Supabase-Projekt:** Ref `pfoyyhgxpkjibhuoexiu` (Account pluviodev). Secrets dort: `SMTP_USER`, `SMTP_PASS`, `SITE_URL` (+ später `BGG_TOKEN`).
+- **Supabase-Projekt:** Ref `pfoyyhgxpkjibhuoexiu` (Account pluviodev). Secrets dort: `SMTP_USER`, `SMTP_PASS`, `SITE_URL` `BGG_TOKEN` (seit 09.12., BGG-Suche live geprüft).
 - **Gmail der Orga:** lomitz.orga@gmail.com (App-Passwort nur als Secret).
 - **GitHub-Variablen:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (öffentlich).
 
