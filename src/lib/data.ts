@@ -3,6 +3,7 @@ import type { EditionCore, PriceCategory, RegCore } from './core/types.ts';
 import type { Answers } from './core/form.ts';
 import type { Interest, InterestKind, PoolGame } from './core/games.ts';
 import type { ScheduleItem } from './core/schedule.ts';
+import type { CollectionItem, Wish } from './core/collection.ts';
 
 export type Edition = EditionCore & {
   id: string; is_active: boolean; address: string; info_md: string; faq_md: string; reminder_days_before: number;
@@ -88,4 +89,22 @@ export async function profileNames(ids: string[]): Promise<Record<string, string
   if (!uniq.length) return {};
   const { data } = await supabase.from('profile_names').select('id, name').in('id', uniq);
   return Object.fromEntries((data ?? []).map((p) => [p.id, p.name]));
+}
+
+export async function loadCollections(): Promise<CollectionItem[]> {
+  const { data, error } = await supabase.from('collection_items').select('*');
+  if (error) throw error;
+  return (data ?? []) as CollectionItem[];
+}
+
+export async function loadWishes(editionId: string): Promise<Wish[]> {
+  const { data, error } = await supabase.from('collection_wishes').select('*').eq('edition_id', editionId);
+  if (error) throw error;
+  return (data ?? []) as Wish[];
+}
+
+export async function myCollectionPublic(): Promise<boolean> {
+  const { data: u } = await supabase.auth.getUser();
+  const { data } = await supabase.from('profiles').select('collection_public').eq('id', u.user!.id).single();
+  return !!data?.collection_public;
 }

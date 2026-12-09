@@ -7,6 +7,7 @@
   const items = $derived([
     { id: 'home', href: '#/', label: 'Mein Lomitz' },
     { id: 'games', href: '#/spiele', label: 'Spiele' },
+    { id: 'collection', href: '#/sammlung', label: 'Sammlung' },
     { id: 'info', href: '#/info', label: 'Info' },
     { id: 'news', href: '#/neuigkeiten', label: 'Neuigkeiten' },
     { id: 'details', href: '#/angaben', label: 'Meine Angaben' },

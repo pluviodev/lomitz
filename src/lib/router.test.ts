@@ -43,3 +43,7 @@ describe('M4-Routen', () => {
     expect(parseRoute('#/admin/rollen')).toEqual({ name: 'admin-roles' });
   });
 });
+
+describe('Sammlung', () => {
+  it('/sammlung', () => expect(parseRoute('#/sammlung')).toEqual({ name: 'collection' }));
+});
