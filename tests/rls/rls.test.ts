@@ -381,3 +381,31 @@ describe('Neue Ausgabe', () => {
     expect(error?.code).toBe('23505');
   });
 });
+
+describe('FAQ & Haus', () => {
+  const made: string[] = [];
+  afterAll(async () => {
+    for (const id of made) await service.from('editions').delete().eq('id', id);
+  });
+  it('nur Admin legt Abschnitte an', async () => {
+    const row = { edition_id: editionId, kind: 'house', title: 'Hausordnung', body_md: 'Nicht rauchen', sort: 0 };
+    expect((await users.participant.client.from('info_sections').insert(row)).error?.code).toBe('42501');
+    expect((await users.helper.client.from('info_sections').insert(row)).error?.code).toBe('42501');
+    const a = await users.admin.client.from('info_sections').insert(row).select('id');
+    expect(a.error).toBeNull();
+    expect(a.data).toHaveLength(1);
+  });
+  it('falsche Art wird abgelehnt', async () => {
+    const { error } = await users.admin.client.from('info_sections').insert({ edition_id: editionId, kind: 'quatsch', title: 'x' });
+    expect(error?.code).toBe('23514');
+  });
+  it('neue Ausgabe übernimmt die Abschnitte', async () => {
+    const { data: id, error } = await users.admin.client.rpc('new_edition', {
+      p_source: editionId, p_slug: `faq-${stamp}`, p_title: 'Kopie FAQ', p_starts: '2032-01-01', p_ends: '2032-01-02', p_activate: false,
+    });
+    expect(error).toBeNull();
+    made.push(id as string);
+    const { data } = await service.from('info_sections').select('title, kind').eq('edition_id', id);
+    expect(data).toEqual([{ title: 'Hausordnung', kind: 'house' }]);
+  });
+});
