@@ -66,6 +66,11 @@ Rollen gelten global, also über die Jahre hinweg. Den ersten Admin trägt jh be
 - **Rollen**: Personen zu Orga-Helfer oder Admin machen.
 - **Neue Ausgabe**: kopiert die Einstellungen, den Ablaufplan als Vorlage und die Formularfragen in eine neue Ausgabe, die dann aktiv ist. Accounts und Rollen bleiben, Anmeldungen und Spiele-Listen starten leer. Alte Ausgaben bleiben nur für den Admin lesbar.
 
+### Meine Sammlung (jh 09.12.26, Meilenstein 4b)
+- Jeder Account hat eine **private Spielesammlung**, unabhängig von der Ausgabe (bleibt über die Jahre). Spiele kommen wie bisher per BGG-Suche oder freiem Namen hinein. **Kein Import** der BGG-Sammlung per Benutzername (jh: braucht man nicht).
+- Für das Wochenende wählt man aus der Sammlung, **was man mitbringt**. Nur das landet im Spiele-Pool. Direkt eintragen ohne Sammlung bleibt möglich und legt das Spiel zugleich in der Sammlung an.
+- **Einstellung pro Person:** „Meine Sammlung ist für andere sichtbar“ (ja/nein, Standard nein). Ist sie sichtbar, können andere Angemeldete sie ansehen und sich ein Spiel wünschen („Bring bitte … mit“). Der Besitzer sieht die Wünsche und entscheidet selbst.
+
 **Später möglich, nicht in Version 1:** Zimmer- und Bettenverteilung. Das Datenmodell lässt das zu, weil sich eine Zuordnung an `registrations` hängen lässt.
 
 ## 4. Look
@@ -182,4 +187,5 @@ Die aktive Ausgabe ist die mit `is_active = true` (genau eine).
 2. **Anmeldung:** Einladungslinks, `register`, Formular inkl. Admin-Fragen, „Mein Lomitz“, Meine Angaben, Absagen, Statusverwaltung + `set-status`-Mails, Wartelisten-Logik.
 3. **Spiele:** BGG-Funktion + Cache, Spiele eintragen, Spiele-Seite mit Filtern, Duplikaten, „will spielen / kann erklären“.
 4. **Orga & Admin:** Einstellungen, Ablaufplan, Info/FAQ, Neuigkeiten, Teilnehmerliste + Export, Bezahlt-Haken, Rundmail, Rollen.
+4b. **Meine Sammlung:** private Sammlung, Mitbringen daraus wählen, Sichtbarkeit pro Person, Wünsche.
 5. **Rund machen:** Erinnerungsmail, ICS, neue Ausgabe, Restgeld-Wahl, Fehlerseiten, Smoke-Test, Übergabe an den Orga-Chef.
