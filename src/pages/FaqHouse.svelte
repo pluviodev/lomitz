@@ -60,7 +60,7 @@
     {/if}
 
     {#if g.house.length}
-      <h2>Das Haus</h2>
+      <h2>Spielregeln & Haus</h2>
       {#each g.house as s (s.id)}
         <details class="item">
           <summary>{s.title}</summary>

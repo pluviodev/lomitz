@@ -13,6 +13,7 @@
 | M4b Meine Sammlung | Eigene Spielesammlung je Account (bleibt über die Jahre), Mitbringen per Haken, Sammlung für andere sichtbar schalten (Standard privat), andere wünschen sich Spiele | `…/2026-12-09-m4b-sammlung.md` |
 | M5 Rund machen | Erinnerungsmail automatisch (pg_cron täglich 07:00 UTC → Function `reminder`, einmal pro Ausgabe), Kalender-Datei auf „Info“, „Neue Ausgabe“ in den Einstellungen, Restgeld-Wahl nach dem Wochenende, „Mail erneut senden“ bei Versandfehlern, Handy-Check aller Seiten (`tools/mobile-check.mjs`), Anleitung `docs/ORGA-ANLEITUNG.md` | `…/2026-12-09-m5-rund-machen.md` |
 | FAQ & Haus (09.12.) | Seite „FAQ & Haus“: FAQ zum Aufklappen, Hausordnung, Spülmaschine, Checkliste vor der Abreise zum Abhaken (Haken nur auf dem Handy); Pflege im Admin-Reiter „FAQ & Haus“; Tabelle `info_sections`, wandert bei neuer Ausgabe mit. Inhalte 2027 aus den Word-Dateien eingetragen (Hausordnung ohne Mailadresse), FAQ-Entwurf mit 9 Fragen | – |
+| Spielregeln (09.12.) | Lukas' Regel-Mail als 8 Abschnitte unter „Spielregeln & Haus“ (Anreise, Schlafen/Mitbringen, Spiele, Essen/Getränke, Alkohol/Rauchen, Ofen, Umgebung/Einkaufen, Aufräumen/Pfand); FAQ um Anreise, Mitbringen, Getränke ergänzt, Essen jetzt „vegan“; Adresse Alte Dorfstraße 24, 29491 Prezelle | – |
 
 Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielfigur), Link-Kategorie **Orga-Team** (automatisch dabei, steht zuerst), Admin kann Links und Anmeldungen löschen.
 
@@ -20,7 +21,7 @@ Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielf
 
 ## Nächste Schritte (alles Bauen ist fertig – jetzt nur noch Orga/jh)
 
-1. **Einstellungen füllen** (Orga): Bankdaten, Infotext, Ablaufplan; FAQ-Entwurf prüfen/ergänzen (Anreise, Parken, WLAN fehlen noch). Ohne Bankdaten steht in der Zusage-Mail keine IBAN.
+1. **Einstellungen füllen** (Orga): Bankdaten, Infotext, Ablaufplan; FAQ-Entwurf prüfen/ergänzen (Parken, WLAN fehlen noch). Ohne Bankdaten steht in der Zusage-Mail keine IBAN.
 2. **Zusage-Mail einmal echt testen** (jh): eigene Test-Anmeldung über einen Link, auf „Dabei“ setzen, Mail prüfen, Anmeldung + Link wieder löschen.
 3. **Deutsche Login-Mail-Vorlage** (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen (jh).
 4. **Anleitung** `docs/ORGA-ANLEITUNG.md` an den Orga-Chef geben.
