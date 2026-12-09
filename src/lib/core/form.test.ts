@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildQuestions, priceCategoryFrom, validateAnswers } from './form.ts';
+import { buildQuestions, makeQuestion, parseOptions, priceCategoryFrom, validateAnswers } from './form.ts';
 import type { FormConfig } from './types.ts';
 
 const cfg: FormConfig = {
@@ -45,5 +45,24 @@ describe('priceCategoryFrom', () => {
     expect(priceCategoryFrom({ reduced: true })).toBe('reduced');
     expect(priceCategoryFrom({ reduced: false })).toBe('regular');
     expect(priceCategoryFrom({})).toBe('regular');
+  });
+});
+
+describe('parseOptions / makeQuestion', () => {
+  it('Optionen aus Komma oder Zeilen, ohne Leere/Doppelte', () => {
+    expect(parseOptions('Zug, Auto\nRad,, Zug')).toEqual(['Zug', 'Auto', 'Rad']);
+  });
+  it('Text- und Ja/Nein-Frage', () => {
+    expect(makeQuestion('a1', ' Lieblingsspiel? ', 'text', '', true))
+      .toEqual({ question: { id: 'a1', label: 'Lieblingsspiel?', type: 'text', required: true } });
+    expect(makeQuestion('a2', 'Bahn?', 'bool', 'egal', false).question)
+      .toEqual({ id: 'a2', label: 'Bahn?', type: 'bool', required: false });
+  });
+  it('Auswahl braucht mind. 2 Optionen', () => {
+    expect(makeQuestion('a3', 'Anreise', 'choice', 'Zug', false).error).toBe('Mindestens zwei Optionen angeben');
+    expect(makeQuestion('a3', 'Anreise', 'choice', 'Zug, Auto', false).question?.options).toEqual(['Zug', 'Auto']);
+  });
+  it('Frage braucht Text', () => {
+    expect(makeQuestion('a4', '  ', 'text', '', false).error).toBe('Bitte eine Frage eintragen');
   });
 });

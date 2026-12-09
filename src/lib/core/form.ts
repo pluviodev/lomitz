@@ -1,4 +1,4 @@
-import type { CustomQuestion, EditionCore, FormConfig, PriceCategory } from './types.ts';
+import type { CustomQuestion, EditionCore, FormConfig, PriceCategory, QuestionType } from './types.ts';
 
 export interface Question extends CustomQuestion { key: string }
 export type Answers = Record<string, string | boolean>;
@@ -40,4 +40,19 @@ export function validateAnswers(qs: Question[], raw: Record<string, unknown>): {
 
 export function priceCategoryFrom(a: Answers): PriceCategory {
   return a.reduced === true ? 'reduced' : 'regular';
+}
+
+export function parseOptions(text: string): string[] {
+  return [...new Set(text.split(/[,\n]/).map((s) => s.trim()).filter(Boolean))];
+}
+
+export function makeQuestion(
+  id: string, label: string, type: QuestionType, optionsText: string, required: boolean,
+): { question?: CustomQuestion; error?: string } {
+  const l = label.trim();
+  if (!l) return { error: 'Bitte eine Frage eintragen' };
+  if (type !== 'choice') return { question: { id, label: l, type, required } };
+  const options = parseOptions(optionsText);
+  if (options.length < 2) return { error: 'Mindestens zwei Optionen angeben' };
+  return { question: { id, label: l, type, options, required } };
 }
