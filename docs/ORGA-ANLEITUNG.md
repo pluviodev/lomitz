@@ -91,7 +91,7 @@ Danach Einstellungen kurz durchsehen und neue Einladungslinks anlegen.
 
 - **Mein Lomitz:** Status, Termin bzw. Knopf „Ich bin wirklich dabei“, Frist, Eckdaten (auch schon vorab), Beitrag, Überweisungsdaten (sobald dabei), eigene Spiele, Absagen (nach dem Stichtag mit Kostenhinweis), nach dem Event die Restgeld-Wahl.
 - **Spiele:** alle Spiele, die die „Dabei“-Leute mitbringen (gleiche Spiele nur einmal, mit allen Namen), mit Bild, Spielerzahl, Dauer, Komplexität; Filter; „Will ich spielen“ / „Kann ich erklären“.
-- **Info:** Infotext, Ablaufplan, wer dabei ist, Knopf „In den Kalender“.
+- **Info:** Infotext, Ablaufplan, Knopf „In den Kalender“. (Keine Liste, wer dabei ist – die sieht nur die Orga in der Teilnehmerliste.)
 - **FAQ & Haus:** häufige Fragen, Hausordnung, Spülmaschine, Checkliste vor der Abreise zum Abhaken.
 - **Meine Angaben:** Formularantworten ändern, Passwort festlegen, Account löschen.
 

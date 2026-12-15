@@ -3,7 +3,6 @@
   import Nav from '../components/Nav.svelte';
   import Markdown from '../components/Markdown.svelte';
   import Unreachable from '../components/Unreachable.svelte';
-  import { supabase } from '../lib/supabase';
   import { activeEdition, loadSchedule, type Edition } from '../lib/data';
   import { groupSchedule, type ScheduleItem } from '../lib/core/schedule.ts';
   import { formatDateRange } from '../lib/core/dates.ts';
@@ -11,15 +10,12 @@
 
   let edition = $state<Edition | null>(null);
   let items = $state<ScheduleItem[]>([]);
-  let names = $state<string[]>([]);
   let unreachable = $state(false);
 
   onMount(async () => {
     try {
       edition = await activeEdition();
       items = await loadSchedule(edition.id);
-      const { data } = await supabase.from('participants_public').select('name').eq('edition_id', edition.id);
-      names = (data ?? []).map((p) => p.name as string).sort((a, b) => a.localeCompare(b, 'de'));
     } catch {
       unreachable = true;
     }
@@ -65,13 +61,6 @@
     {/each}
 
     <a class="faqlink" href="#/faq">FAQ, Hausordnung und Checkliste vor der Abreise →</a>
-
-    <h2>Wer ist dabei ({names.length})</h2>
-    {#if names.length}
-      <p class="names">{names.join(' · ')}</p>
-    {:else}
-      <p class="muted">Noch niemand zugesagt.</p>
-    {/if}
   </main>
 {/if}
 
@@ -83,6 +72,5 @@
   .time { font-weight: 800; }
   .slot :global(.md) { font-size: 14px; margin-top: 2px; }
   .faqlink { display: inline-flex; align-items: center; min-height: 40px; margin-top: 18px; font-weight: 800; }
-  .names { font-weight: 600; max-width: 680px; }
   .muted { opacity: .7; }
 </style>

@@ -225,9 +225,9 @@ describe('Anmelde-Funktion', () => {
 });
 
 describe('Sichten und Absage', () => {
-  it('participants_public zeigt Zugesagte ohne Antworten', async () => {
-    const { data } = await users.helper.client.from('participants_public').select('*').eq('edition_id', editionId);
-    expect(data).toEqual([{ edition_id: editionId, name: 'Test Teilnehmer' }]);
+  it('Teilnehmer sehen keine Liste der Zugesagten', async () => {
+    const { data } = await users.participant.client.from('participants_public').select('*');
+    expect(data ?? []).toHaveLength(0);
   });
   it('Teilnehmer kann selbst absagen, cancelled_at wird gesetzt', async () => {
     const { data, error } = await users.participant.client.from('registrations')
