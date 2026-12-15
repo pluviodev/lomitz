@@ -22,7 +22,6 @@
   let answers = $state<Record<string, string | boolean | undefined>>({});
   let errors = $state<Record<string, string>>({});
   let sending = $state(false);
-  let confirmed = $state(false);
 
   onMount(async () => {
     try {
@@ -41,11 +40,11 @@
     sending = true;
     errors = {};
     try {
-      const r = await callFunction<{ status: string; confirmed?: boolean; errors?: Record<string, string> }>('register', {
+      const r = await callFunction<{ status: string; errors?: Record<string, string> }>('register', {
         action: 'submit', code, name, email, answers,
       });
       if (r.status === 'errors') errors = r.errors ?? {};
-      else if (r.status === 'ok') { confirmed = !!r.confirmed; phase = 'done'; }
+      else if (r.status === 'ok') phase = 'done';
       else if (r.status === 'already') phase = 'already';
       else phase = 'invalid';
     } catch {
@@ -68,13 +67,8 @@
         <p class="sub">Dieser Einladungslink gilt nicht (mehr).</p>
         <p>Melde dich bitte bei der Orga – sie schickt dir einen neuen.</p>
       {:else if phase === 'done'}
-        {#if confirmed}
-          <p class="sub">Du bist dabei!</p>
-          <p>Wir haben dir eine Mail mit deinem Login-Link und den Überweisungsdaten geschickt.</p>
-        {:else}
-          <p class="sub">Fast geschafft!</p>
-          <p>Deine Anmeldung ist da. Wir haben dir eine Mail mit deinem Login-Link geschickt. Die Orga meldet sich, ob du dabei bist oder auf der Warteliste stehst.</p>
-        {/if}
+        <p class="sub">Vorab-Anmeldung ist da!</p>
+        <p>Wir haben dir eine Mail mit deinem Login-Link geschickt. Im Portal siehst du, ab wann du dich verbindlich anmelden kannst – und kannst deine Eckdaten schon vorab eintragen.</p>
       {:else if phase === 'already'}
         <p class="sub">Du bist schon angemeldet.</p>
         <p><a class="btn" href="#/">Login-Link anfordern</a></p>
@@ -98,7 +92,7 @@
           {#each questions as q (q.key)}
             <QuestionField {q} bind:value={answers[q.key]} error={errors[q.key]} />
           {/each}
-          <button class="btn" type="submit" disabled={sending}>{sending ? 'Wird gesendet …' : 'Verbindlich anmelden'}</button>
+          <button class="btn" type="submit" disabled={sending}>{sending ? 'Wird gesendet …' : 'Vorab anmelden'}</button>
         </form>
       {/if}
     </div>

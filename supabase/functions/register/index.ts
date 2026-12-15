@@ -56,7 +56,7 @@ serve(async (req) => {
   }
 
   const category = priceCategoryFrom(answers);
-  const { data: rpcData, error: rpcErr } = await service.rpc('register_participant', {
+  const { error: rpcErr } = await service.rpc('register_participant', {
     p_code: body.code, p_profile: prof.id, p_answers: answers,
     p_price_category: category, p_amount: amountFor(category, ed),
   });
@@ -71,15 +71,13 @@ serve(async (req) => {
   const loginLink = linkErr || !link?.properties?.hashed_token
     ? SITE_URL
     : `${SITE_URL}?token_hash=${link.properties.hashed_token}&type=magiclink`;
-  // Orga-Team ist sofort dabei → direkt die Zusage-Mail; ihr Portal-Link loggt gleich ein.
-  const confirmed = (rpcData as { confirmed?: boolean } | null)?.confirmed === true;
-  const kind = confirmed ? 'confirmed' : 'registered';
-  const mail = buildMail(kind, ed.mail_templates, mailVars(ed, {
-    name: prof.name || name, amount: amountFor(category, ed), loginLink, portalLink: confirmed ? loginLink : SITE_URL,
+  // Alle Links (auch Orga-Team) sind erst eine Vorab-Anmeldung.
+  const mail = buildMail('registered', ed.mail_templates, mailVars(ed, {
+    name: prof.name || name, amount: amountFor(category, ed), loginLink, portalLink: SITE_URL,
     opening: openingText(found.inv.opens_at, new Date()),
   }));
   const sent = await sendAndLog({
-    editionId: ed.id, kind, toProfileId: prof.id, to: email, subject: mail.subject, text: mail.text,
+    editionId: ed.id, kind: 'registered', toProfileId: prof.id, to: email, subject: mail.subject, text: mail.text,
   });
-  return json({ status: 'ok', confirmed, mail: sent });
+  return json({ status: 'ok', mail: sent });
 });

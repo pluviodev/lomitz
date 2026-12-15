@@ -54,7 +54,7 @@
     const n = maxUses.trim() === '' ? null : Math.max(1, Math.floor(Number(maxUses)));
     const { error } = await supabase.from('invites').insert({
       edition_id: edition!.id, code: newInviteCode(), label: label.trim() || 'Einladung', kind, max_uses: n,
-      opens_at: kind === 'orga' ? null : toIso(opensAt),
+      opens_at: toIso(opensAt),
     });
     if (error) { failed = 'Anlegen hat nicht geklappt.'; return; }
     label = '';
@@ -106,13 +106,11 @@
         <label class:on={kind === 'normal'}><input type="radio" bind:group={kind} value="normal" />Normal</label>
       </div>
     </div>
-    {#if kind !== 'orga'}
-      <div>
-        <label class="label" for="opens">Verbindliche Anmeldung öffnet am</label>
-        <input id="opens" class="input" type="datetime-local" bind:value={opensAt} />
-        <p class="hint">Bis dahin ist die Anmeldung über den Link nur eine Vorab-Anmeldung. Kannst du auch später festlegen oder ändern.</p>
-      </div>
-    {/if}
+    <div>
+      <label class="label" for="opens">Verbindliche Anmeldung öffnet am</label>
+      <input id="opens" class="input" type="datetime-local" bind:value={opensAt} />
+      <p class="hint">Bis dahin ist die Anmeldung über den Link nur eine Vorab-Anmeldung. Kannst du auch später festlegen oder ändern. Orga-Team läuft genauso, wird nur als Orga markiert.</p>
+    </div>
     <div>
       <label class="label" for="max">Max. Anmeldungen</label>
       <input id="max" class="input" inputmode="numeric" placeholder="unbegrenzt" bind:value={maxUses} />
@@ -130,7 +128,6 @@
         {#if i.disabled}<span class="tag">gesperrt</span>{/if}
       </div>
       <code>{linkOf(i.code)}</code>
-      {#if i.kind !== 'orga'}
         <div class="opens">
           {#if editOpen === i.id}
             <input class="input" type="datetime-local" bind:value={editValue} aria-label="Verbindliche Anmeldung öffnet am" />
@@ -143,9 +140,6 @@
             <button class="lnk" onclick={() => { editOpen = i.id; editValue = toLocal(i.opens_at); openMsg = null; }}>ändern</button>
           {/if}
         </div>
-      {:else}
-        <div class="opens"><span>Orga-Team ist sofort dabei.</span></div>
-      {/if}
       <div class="bottom">
         <span>Genutzt: {i.use_count}{i.max_uses !== null ? ` von ${i.max_uses}` : ''}</span>
         <button class="lnk" onclick={() => copy(i)}>{copied === i.id ? 'Kopiert ✓' : 'Link kopieren'}</button>
