@@ -7,7 +7,7 @@
   import { auth } from '../lib/session.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, openIncomingRides, resetMyStatus, type Edition, type Registration } from '../lib/data';
-  import { openingOf } from '../lib/core/commitment.ts';
+  import { countdownText, openingOf } from '../lib/core/commitment.ts';
   import { formatDayLabel } from '../lib/core/dates.ts';
   import { formatDateRange, formatDateTime } from '../lib/core/dates.ts';
   import { amountFor, formatEuro, paymentReference } from '../lib/core/money.ts';
@@ -128,6 +128,33 @@
     <h1 class="h-display">Moin{name ? ` ${name.split(' ')[0]}` : ''}!</h1>
   </header>
 
+  {#if !loading && edition && reg?.status === 'registered' && opening.state !== 'unset'}
+    <section class="go" class:live={opening.state === 'open'} aria-live="polite">
+      {#if opening.state === 'soon'}
+        <div class="go-lab">Verbindliche Anmeldung</div>
+        <p class="go-big">öffnet am {formatDateTime(opening.at)} Uhr</p>
+        <p class="go-cd">{countdownText(opening.at, now)}</p>
+        <p class="go-txt">Dann gilt: Wer zuerst kommt, bekommt einen Platz. {reg.details_done_at ? 'Deine Eckdaten sind schon da – damit bist du beim Klick sofort dabei.' : 'Tipp: Trag deine Eckdaten unten schon vorher ein, dann bist du beim Klick sofort dabei.'}</p>
+      {:else if !confirmCommit}
+        <p class="go-big">Jetzt verbindlich anmelden!</p>
+        <p class="go-txt">Wer zuerst kommt, bekommt einen Platz.</p>
+        <button class="btn go-btn" onclick={() => (confirmCommit = true)}>Ich bin wirklich dabei</button>
+      {:else}
+        <p class="go-big">Verbindlich anmelden?</p>
+        {#if reg.details_done_at}
+          <p class="go-txt">Deine Eckdaten sind schon da – bekommst du einen Platz, bist du sofort dabei und überweist dann {formatEuro(amount)}.</p>
+        {:else}
+          <p class="go-txt">Bekommst du einen Platz, ist er 48 Stunden für dich reserviert. In der Zeit trägst du deine Eckdaten ein, danach überweist du {formatEuro(amount)}.</p>
+        {/if}
+        <div class="go-two">
+          <button class="btn go-btn" onclick={commit} disabled={committing}>{committing ? 'Einen Moment …' : 'Ja, ich bin dabei'}</button>
+          <button class="btn btn-o" onclick={() => (confirmCommit = false)}>Doch nicht</button>
+        </div>
+      {/if}
+      {#if commitMsg}<p class="err" role="alert">{commitMsg}</p>{/if}
+    </section>
+  {/if}
+
   {#if !loading && edition}
     <div class="grid">
       <section class="cell">
@@ -136,26 +163,8 @@
           <p>Für {edition.title} bist du noch nicht angemeldet. Die Anmeldung läuft über einen Einladungslink der Orga.</p>
         {:else}
           <div class="st" class:off={reg.status === 'cancelled'}>{STATUS_LABEL[reg.status]}</div>
-          {#if reg.status === 'registered'}
-            <div class="commit">
-              {#if opening.state === 'unset'}
-                <p>Deine Vorab-Anmeldung ist da. Wann die <b>verbindliche Anmeldung</b> öffnet, gibt die Orga noch bekannt – du bekommst dann eine Mail.</p>
-              {:else if opening.state === 'soon'}
-                <p>Die <b>verbindliche Anmeldung</b> öffnet am <b>{formatDateTime(opening.at)} Uhr</b>. Dann gilt: Wer zuerst kommt, bekommt einen Platz.</p>
-              {:else if !confirmCommit}
-                <p>Die verbindliche Anmeldung ist offen – wer zuerst kommt, bekommt einen Platz.</p>
-                <button class="btn" onclick={() => (confirmCommit = true)}>Ich bin wirklich dabei</button>
-              {:else}
-                {#if reg.details_done_at}
-                  <p><b>Verbindlich anmelden?</b> Deine Eckdaten sind schon da – bekommst du einen Platz, bist du sofort dabei und überweist dann {formatEuro(amount)}.</p>
-                {:else}
-                  <p><b>Verbindlich anmelden?</b> Bekommst du einen Platz, ist er 48 Stunden für dich reserviert. In der Zeit trägst du deine Eckdaten ein, danach überweist du {formatEuro(amount)}. Tipp: Trag sie unten schon vorher ein, dann bist du sofort dabei.</p>
-                {/if}
-                <button class="btn" onclick={commit} disabled={committing}>{committing ? 'Einen Moment …' : 'Ja, ich bin dabei'}</button>
-                <button class="btn btn-o" onclick={() => (confirmCommit = false)}>Doch nicht</button>
-              {/if}
-              {#if commitMsg}<p class="err" role="alert">{commitMsg}</p>{/if}
-            </div>
+          {#if reg.status === 'registered' && opening.state === 'unset'}
+            <p class="hint">Deine Vorab-Anmeldung ist da. Wann die <b>verbindliche Anmeldung</b> öffnet, gibt die Orga noch bekannt – du bekommst dann eine Mail.</p>
           {/if}
           {#if reg.status === 'reserved' && reg.reserved_until}
             <p class="hint"><b>Dein Platz ist bis {formatDateTime(reg.reserved_until)} Uhr reserviert.</b> Trag bis dahin deine Eckdaten ein – sonst verfällt er und geht an die nächste Person auf der Warteliste.</p>
@@ -275,8 +284,15 @@
   .mg b { font-weight: 800; font-size: 17px; }
   .mg span { font-size: 13px; opacity: .75; }
   .lnk { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
-  .commit { display: grid; gap: 10px; margin-top: 12px; }
-  .commit p { margin: 0; }
+  .go { background: var(--lime); border-bottom: 2px solid var(--ink); padding: 20px 16px 22px; display: grid; gap: 8px; }
+  .go p { margin: 0; }
+  .go-lab { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .go-big { font-weight: 900; font-size: clamp(24px, 7vw, 36px); line-height: 1.05; text-transform: uppercase; }
+  .go-cd { font-weight: 800; font-size: 18px; }
+  .go-txt { font-size: 15px; max-width: 640px; }
+  .go-btn { font-size: 18px; padding: 18px; margin-top: 6px; max-width: 520px; }
+  .go.live .go-btn { box-shadow: 0 0 0 4px var(--lime), 0 0 0 7px var(--ink); }
+  .go-two { display: grid; gap: 10px; max-width: 520px; }
   .dh { margin: 22px 0 0; font-size: 20px; }
   .edit { margin-top: 12px; display: block; }
   .add { display: block; margin-top: 14px; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
@@ -285,5 +301,6 @@
     .grid { grid-template-columns: 1.2fr 1fr; }
     .cell { padding: 26px 40px; }
     .cell + .cell { border-left: 2px solid var(--ink); }
+    .go { padding: 26px 40px 28px; }
   }
 </style>

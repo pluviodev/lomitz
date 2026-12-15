@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openingOf, openingText, stayDays, validateDetails, type DetailsInput } from './commitment.ts';
+import { countdownText, openingOf, openingText, stayDays, validateDetails, type DetailsInput } from './commitment.ts';
 
 describe('openingOf', () => {
   const now = new Date('2027-01-10T17:00:00Z');
@@ -19,6 +19,17 @@ describe('openingText', () => {
     expect(openingText(null, now)).toContain('noch bekannt');
     expect(openingText('2027-01-01T00:00:00Z', now)).toBe('ab sofort');
     expect(openingText('2027-01-15T17:00:00Z', now)).toBe('ab 15.01.2027, 18:00 Uhr');
+  });
+});
+
+describe('countdownText', () => {
+  const now = new Date('2027-01-10T17:00:00Z');
+  it('Tage / Stunden+Minuten / Minuten / gleich', () => {
+    expect(countdownText('2027-01-13T18:00:00Z', now)).toBe('noch 3 Tage');
+    expect(countdownText('2027-01-11T16:00:00Z', now)).toBe('noch 23 Std');
+    expect(countdownText('2027-01-10T19:14:00Z', now)).toBe('noch 2 Std 14 Min');
+    expect(countdownText('2027-01-10T17:05:00Z', now)).toBe('noch 5 Min');
+    expect(countdownText('2027-01-10T17:00:20Z', now)).toBe('gleich geht’s los');
   });
 });
 

@@ -17,6 +17,16 @@ export function openingText(opensAt: string | null, now: Date): string {
   return o.state === 'open' ? 'ab sofort' : `ab ${formatDateTime(o.at)} Uhr`;
 }
 
+/** Countdown bis zur Freischaltung: „noch 3 Tage“ / „noch 2 Std 14 Min“ / „noch 5 Min“. */
+export function countdownText(at: string, now: Date): string {
+  const min = Math.floor((Date.parse(at) - now.getTime()) / 60_000);
+  if (min < 1) return 'gleich geht’s los';
+  if (min >= 48 * 60) return `noch ${Math.floor(min / 1440)} Tage`;
+  if (min >= 10 * 60) return `noch ${Math.floor(min / 60)} Std`;
+  if (min >= 60) return `noch ${Math.floor(min / 60)} Std ${min % 60} Min`;
+  return `noch ${min} Min`;
+}
+
 /** Tage vor Ort: Anreise bis Abreise (inklusive). */
 export function stayDays(days: string[], arrival: string, departure: string): string[] {
   return days.filter((d) => d >= arrival && d <= departure);
