@@ -50,13 +50,15 @@ describe('exportTable', () => {
     const qs = buildQuestions({ fixed: { cooking: true, children: true, reduced: false, notes: true }, custom: [] },
       { price_reduced: null, reduced_label: '' });
     const t = exportTable([
-      row('Mara', { is_returning: true, paid: true, leftover_choice: 'donate', answers: { cooking: true, children: '1', notes: 'vegan' } }),
+      row('Mara', { is_returning: true, paid: true, leftover_choice: 'donate', answers: { cooking: true, children: '1', notes: 'vegan' },
+        arrival_day: '2027-03-11', departure_day: '2027-03-14', duties_text: 'Fr: Kochen', games_text: 'Cascadia' }),
       row('Lu', { is_orga: true, price_category: 'reduced', amount: 62.5 }),
     ], qs, e);
-    expect(t[0]).toEqual(['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld',
+    expect(t[0]).toEqual(['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld', 'Anreise', 'Abreise', 'Dienste', 'Spiele',
       'Ich helfe beim Kochen mit', 'Kinder, die mitkommen', 'Anmerkungen (z. B. Unverträglichkeiten)']);
-    expect(t[1]).toEqual(['Mara', 'mara@x.de', 'Dabei', 'Stammgast', '80', 'ja', 'spenden', 'ja', '1', 'vegan']);
-    expect(t[2]).toEqual(['Lu', 'lu@x.de', 'Dabei', 'Orga', '62,5', 'nein', '', 'nein', '', '']);
+    expect(t[1]).toEqual(['Mara', 'mara@x.de', 'Dabei', 'Stammgast', '80', 'ja', 'spenden',
+      'Donnerstag, 11. März', 'Sonntag, 14. März', 'Fr: Kochen', 'Cascadia', 'ja', '1', 'vegan']);
+    expect(t[2]).toEqual(['Lu', 'lu@x.de', 'Dabei', 'Orga', '62,5', 'nein', '', '', '', '', '', 'nein', '', '']);
   });
 });
 

@@ -4,14 +4,31 @@
   import { supabase } from '../lib/supabase';
   import { activeEdition, type Edition } from '../lib/data';
   import { newInviteCode } from '../lib/core/invite.ts';
+  import { formatDateTime } from '../lib/core/dates.ts';
 
-  type Invite = { id: string; code: string; label: string; kind: 'orga' | 'returning' | 'normal'; max_uses: number | null; use_count: number; disabled: boolean };
+  type Invite = {
+    id: string; code: string; label: string; kind: 'orga' | 'returning' | 'normal'; max_uses: number | null; use_count: number;
+    disabled: boolean; opens_at: string | null; open_mail_sent_at: string | null;
+  };
 
   let edition = $state<Edition | null>(null);
   let invites = $state<Invite[]>([]);
   let label = $state('');
   let kind = $state<'orga' | 'returning' | 'normal'>('normal');
   let maxUses = $state('');
+  let opensAt = $state('');
+  let editOpen = $state<string | null>(null);
+  let editValue = $state('');
+  let openMsg = $state<string | null>(null);
+
+  /** datetime-local (Browserzeit) ↔ ISO */
+  const toIso = (v: string) => (v ? new Date(v).toISOString() : null);
+  function toLocal(iso: string | null): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
   let copied = $state<string | null>(null);
   let failed = $state<string | null>(null);
   let confirmDel = $state<string | null>(null);
@@ -26,7 +43,7 @@
   });
 
   async function load() {
-    const { data } = await supabase.from('invites').select('id, code, label, kind, max_uses, use_count, disabled')
+    const { data } = await supabase.from('invites').select('id, code, label, kind, max_uses, use_count, disabled, opens_at, open_mail_sent_at')
       .eq('edition_id', edition!.id).order('created_at', { ascending: false });
     invites = (data ?? []) as Invite[];
   }
@@ -37,10 +54,20 @@
     const n = maxUses.trim() === '' ? null : Math.max(1, Math.floor(Number(maxUses)));
     const { error } = await supabase.from('invites').insert({
       edition_id: edition!.id, code: newInviteCode(), label: label.trim() || 'Einladung', kind, max_uses: n,
+      opens_at: kind === 'orga' ? null : toIso(opensAt),
     });
     if (error) { failed = 'Anlegen hat nicht geklappt.'; return; }
     label = '';
     maxUses = '';
+    opensAt = '';
+    await load();
+  }
+
+  async function saveOpening(i: Invite) {
+    openMsg = null;
+    const { error } = await supabase.from('invites').update({ opens_at: toIso(editValue) }).eq('id', i.id);
+    if (error) { openMsg = 'Speichern hat nicht geklappt.'; return; }
+    editOpen = null;
     await load();
   }
 
@@ -79,6 +106,13 @@
         <label class:on={kind === 'normal'}><input type="radio" bind:group={kind} value="normal" />Normal</label>
       </div>
     </div>
+    {#if kind !== 'orga'}
+      <div>
+        <label class="label" for="opens">Verbindliche Anmeldung öffnet am</label>
+        <input id="opens" class="input" type="datetime-local" bind:value={opensAt} />
+        <p class="hint">Bis dahin ist die Anmeldung über den Link nur eine Vorab-Anmeldung. Kannst du auch später festlegen oder ändern.</p>
+      </div>
+    {/if}
     <div>
       <label class="label" for="max">Max. Anmeldungen</label>
       <input id="max" class="input" inputmode="numeric" placeholder="unbegrenzt" bind:value={maxUses} />
@@ -96,6 +130,22 @@
         {#if i.disabled}<span class="tag">gesperrt</span>{/if}
       </div>
       <code>{linkOf(i.code)}</code>
+      {#if i.kind !== 'orga'}
+        <div class="opens">
+          {#if editOpen === i.id}
+            <input class="input" type="datetime-local" bind:value={editValue} aria-label="Verbindliche Anmeldung öffnet am" />
+            <button class="lnk" onclick={() => saveOpening(i)}>Speichern</button>
+            <button class="lnk" onclick={() => (editOpen = null)}>Abbrechen</button>
+            {#if openMsg}<span class="err">{openMsg}</span>{/if}
+          {:else}
+            <span>Verbindlich ab: <b>{i.opens_at ? `${formatDateTime(i.opens_at)} Uhr` : 'noch nicht festgelegt'}</b>
+              {#if i.open_mail_sent_at} · Mail ist raus{/if}</span>
+            <button class="lnk" onclick={() => { editOpen = i.id; editValue = toLocal(i.opens_at); openMsg = null; }}>ändern</button>
+          {/if}
+        </div>
+      {:else}
+        <div class="opens"><span>Orga-Team ist sofort dabei.</span></div>
+      {/if}
       <div class="bottom">
         <span>Genutzt: {i.use_count}{i.max_uses !== null ? ` von ${i.max_uses}` : ''}</span>
         <button class="lnk" onclick={() => copy(i)}>{copied === i.id ? 'Kopiert ✓' : 'Link kopieren'}</button>
@@ -104,7 +154,7 @@
       </div>
       {#if confirmDel === i.id}
         <div class="really">
-          <span>Link „{i.label}“ löschen?{i.use_count ? ' Wer sich darüber angemeldet hat, bleibt angemeldet.' : ''}</span>
+          <span>Link „{i.label}“ löschen?{i.use_count ? ' Wer sich darüber angemeldet hat, bleibt angemeldet – Vorangemeldete können sich dann aber nicht mehr selbst verbindlich anmelden.' : ''}</span>
           <button class="lnk" onclick={() => remove(i)}>Ja, löschen</button>
           <button class="lnk" onclick={() => (confirmDel = null)}>Abbrechen</button>
         </div>
@@ -126,6 +176,9 @@
   .inv.off { opacity: .55; }
   .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   code { display: block; font-size: 13px; margin: 6px 0; word-break: break-all; }
+  .opens { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-bottom: 6px; }
+  .opens .input { width: auto; padding: 8px 10px; }
+  .hint { font-size: 13px; opacity: .75; margin: 6px 0 0; }
   .bottom { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
   .really { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding: 8px 10px; background: rgba(207, 232, 74, .35); font-size: 14px; font-weight: 600; }
   .lnk { background: none; border: 0; padding: 0; font-weight: 800; text-decoration: underline; cursor: pointer; }

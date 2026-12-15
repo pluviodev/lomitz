@@ -6,7 +6,6 @@ export type Route =
   | { name: 'admin-admission' }
   | { name: 'games' }
   | { name: 'add-game'; link: string | null }
-  | { name: 'collection' }
   | { name: 'info' }
   | { name: 'faq' }
   | { name: 'admin-faq' }
@@ -15,6 +14,7 @@ export type Route =
   | { name: 'admin-broadcast' }
   | { name: 'admin-settings' }
   | { name: 'admin-schedule' }
+  | { name: 'admin-duties' }
   | { name: 'admin-roles' }
   | { name: 'notfound'; path: string };
 
@@ -24,7 +24,7 @@ const FIXED: Record<string, Route> = {
   '/admin/zusagen': { name: 'admin-admission' },
   '/spiele': { name: 'games' },
   '/spiele/neu': { name: 'add-game', link: null },
-  '/sammlung': { name: 'collection' },
+  '/sammlung': { name: 'home' },
   '/info': { name: 'info' },
   '/faq': { name: 'faq' },
   '/admin/faq': { name: 'admin-faq' },
@@ -33,6 +33,7 @@ const FIXED: Record<string, Route> = {
   '/admin/rundmail': { name: 'admin-broadcast' },
   '/admin/einstellungen': { name: 'admin-settings' },
   '/admin/ablauf': { name: 'admin-schedule' },
+  '/admin/dienste': { name: 'admin-duties' },
   '/admin/rollen': { name: 'admin-roles' },
 };
 

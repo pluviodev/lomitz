@@ -3,8 +3,9 @@ import type { EditionCore, PriceCategory, RegCore } from './core/types.ts';
 import type { Answers } from './core/form.ts';
 import type { Interest, InterestKind, PoolGame } from './core/games.ts';
 import type { ScheduleItem } from './core/schedule.ts';
-import type { CollectionItem, Wish } from './core/collection.ts';
+import type { CollectionItem } from './core/collection.ts';
 import type { InfoSection } from './core/sections.ts';
+import type { Duty } from './core/commitment.ts';
 
 export type Edition = EditionCore & {
   id: string; is_active: boolean; address: string; info_md: string; faq_md: string; reminder_days_before: number;
@@ -20,6 +21,11 @@ export type Registration = RegCore & {
   answers: Answers;
   cancelled_at: string | null;
   leftover_choice: 'refund' | 'donate' | null;
+  committed_at: string | null;
+  reserved_until: string | null;
+  arrival_day: string | null;
+  departure_day: string | null;
+  details_done_at: string | null;
 };
 
 export async function activeEdition(): Promise<Edition> {
@@ -99,20 +105,25 @@ export async function loadCollections(): Promise<CollectionItem[]> {
   return (data ?? []) as CollectionItem[];
 }
 
-export async function loadWishes(editionId: string): Promise<Wish[]> {
-  const { data, error } = await supabase.from('collection_wishes').select('*').eq('edition_id', editionId);
-  if (error) throw error;
-  return (data ?? []) as Wish[];
-}
-
-export async function myCollectionPublic(): Promise<boolean> {
-  const { data: u } = await supabase.auth.getUser();
-  const { data } = await supabase.from('profiles').select('collection_public').eq('id', u.user!.id).single();
-  return !!data?.collection_public;
-}
-
 export async function loadSections(editionId: string): Promise<InfoSection[]> {
   const { data, error } = await supabase.from('info_sections').select('*').eq('edition_id', editionId);
   if (error) throw error;
   return (data ?? []) as InfoSection[];
+}
+
+export async function myOpening(registrationId: string): Promise<string | null> {
+  const { data } = await supabase.from('my_opening').select('opens_at').eq('registration_id', registrationId).maybeSingle();
+  return (data?.opens_at as string | null) ?? null;
+}
+
+export async function loadDuties(editionId: string): Promise<Duty[]> {
+  const { data, error } = await supabase.from('duties').select('id, name, sort').eq('edition_id', editionId).order('sort');
+  if (error) throw error;
+  return (data ?? []) as Duty[];
+}
+
+export async function loadChoices(registrationIds: string[]): Promise<{ registration_id: string; day: string; duty_id: string | null }[]> {
+  if (!registrationIds.length) return [];
+  const { data } = await supabase.from('duty_choices').select('registration_id, day, duty_id').in('registration_id', registrationIds);
+  return (data ?? []) as { registration_id: string; day: string; duty_id: string | null }[];
 }

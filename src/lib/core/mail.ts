@@ -9,10 +9,25 @@ export const DEFAULT_MAILS: Record<MailKind, MailTemplate> = {
   registered: {
     subject: 'Anmeldung eingegangen – {titel}',
     body:
-      'Moin {name},\n\ndanke für deine Anmeldung zu {titel} ({zeitraum}).\n' +
-      'Die Orga meldet sich, sobald feststeht, ob du dabei bist oder auf der Warteliste stehst.\n\n' +
+      'Moin {name},\n\ndanke für deine Vorab-Anmeldung zu {titel} ({zeitraum}) – damit wissen wir schon mal, mit wie vielen wir rechnen können.\n\n' +
+      'Verbindlich anmelden kannst du dich im Portal: {freischaltung}. Dann gilt: Wer zuerst kommt, bekommt einen Platz.\n\n' +
       'Hier kommst du in dein Lomitz-Portal (der Link gilt eine Stunde, danach auf der Seite einfach einen neuen anfordern):\n' +
       '{login_link}' + GRUSS,
+  },
+  open: {
+    subject: 'Jetzt verbindlich anmelden – {titel}',
+    body:
+      'Moin {name},\n\nab sofort kannst du dich verbindlich für {titel} ({zeitraum}) anmelden.\n' +
+      'Wer zuerst kommt, bekommt einen Platz – also schnell ins Portal und auf „Ich bin wirklich dabei“ tippen:\n' +
+      '{portal_link}' + GRUSS,
+  },
+  reserved: {
+    subject: 'Dein Platz ist reserviert – {titel}',
+    body:
+      'Moin {name},\n\nfür dich ist ein Platz bei {titel} ({zeitraum}) reserviert!\n\n' +
+      'Bitte trag bis {frist} im Portal deine Eckdaten ein: An- und Abreise, deine Dienste und mindestens ein Spiel, ' +
+      'das du mitbringst. Sonst verfällt der Platz und geht an die nächste Person auf der Warteliste.\n\n' +
+      '{portal_link}' + GRUSS,
   },
   confirmed: {
     subject: 'Du bist dabei – {titel}',
@@ -28,6 +43,13 @@ export const DEFAULT_MAILS: Record<MailKind, MailTemplate> = {
       'Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.\n\n' +
       'Portal: {portal_link}' + GRUSS,
   },
+  expired: {
+    subject: 'Dein reservierter Platz ist verfallen – {titel}',
+    body:
+      'Moin {name},\n\nleider sind deine Eckdaten für {titel} nicht rechtzeitig eingegangen – der reservierte Platz ' +
+      'ist deshalb an die nächste Person auf der Warteliste gegangen.\n' +
+      'Wenn du trotzdem noch mitkommen möchtest, melde dich bitte bei der Orga.' + GRUSS,
+  },
   reminder: {
     subject: 'Bald geht’s los – {titel}',
     body:
@@ -40,7 +62,8 @@ export const DEFAULT_MAILS: Record<MailKind, MailTemplate> = {
 type MailEdition = Pick<EditionCore, 'title' | 'location' | 'address' | 'starts_on' | 'ends_on' | 'bank_recipient' | 'bank_iban' | 'payment_reference_pattern' | 'price_regular'>;
 
 export function mailVars(
-  e: MailEdition, o: { name: string; amount?: number; loginLink?: string; portalLink: string },
+  e: MailEdition,
+  o: { name: string; amount?: number; loginLink?: string; portalLink: string; deadline?: string; opening?: string },
 ): Record<string, string> {
   return {
     name: o.name,
@@ -53,6 +76,8 @@ export function mailVars(
     verwendungszweck: paymentReference(e.payment_reference_pattern, o.name, e),
     login_link: o.loginLink ?? o.portalLink,
     portal_link: o.portalLink,
+    frist: o.deadline ?? '',
+    freischaltung: o.opening ?? 'den Termin gibt die Orga noch bekannt',
   };
 }
 
@@ -65,7 +90,7 @@ export function buildMail(
 
 export interface MailLogRow { to_profile_id: string | null; kind: string; error: string | null; sent_at: string }
 
-const STATUS_MAILS = ['registered', 'confirmed', 'waitlist'];
+const STATUS_MAILS = ['registered', 'open', 'reserved', 'confirmed', 'waitlist', 'expired'];
 
 /** Letzte Status-Mail der Person, falls sie wirklich nicht rausging (Testadressen zählen nicht). */
 export function lastMailProblem(logs: MailLogRow[], profileId: string): MailLogRow | null {

@@ -14,7 +14,7 @@ serve(async (req) => {
   const { registration_id, status: wanted, resend } = await req.json().catch(() => ({}));
   if (resend !== true && !ALLOWED.includes(wanted)) return json({ error: 'bad_status' }, 400);
   const { data: reg } = await service.from('registrations')
-    .select('id, status, edition_id, profile_id, amount, profiles(name, email)').eq('id', registration_id).maybeSingle();
+    .select('id, status, edition_id, profile_id, amount, committed_at, profiles(name, email)').eq('id', registration_id).maybeSingle();
   if (!reg) return json({ error: 'not_found' }, 404);
   const status = resend === true ? reg.status : wanted;
   if (!ALLOWED.includes(status)) return json({ error: 'bad_status' }, 400);
@@ -24,7 +24,11 @@ serve(async (req) => {
   let mail: SendResult | 'none' = 'none';
   if (reg.status !== status || resend === true) {
     if (reg.status !== status) {
-      const { error } = await service.from('registrations').update({ status, cancelled_at: null }).eq('id', reg.id);
+      // Von Hand gesetzt: keine Frist mehr; Warteliste reiht sich nach Zeitpunkt ein.
+      const { error } = await service.from('registrations').update({
+        status, cancelled_at: null, reserved_until: null,
+        committed_at: status === 'registered' ? null : reg.committed_at ?? new Date().toISOString(),
+      }).eq('id', reg.id);
       if (error) throw error;
     }
     if (status === 'confirmed' || status === 'waitlist') {

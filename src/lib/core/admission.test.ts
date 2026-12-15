@@ -54,6 +54,9 @@ describe('freeSeats', () => {
     expect(freeSeats([r('a', 'confirmed', false, 'x'), r('b', 'waitlist', false, 'x')], ed)).toBe(1);
     expect(freeSeats([r('a', 'confirmed', false, 'x'), r('b', 'confirmed', false, 'x'), r('c', 'confirmed', false, 'x')], ed)).toBe(0);
   });
+  it('reservierte Plätze sind belegt', () => {
+    expect(freeSeats([r('a', 'reserved', false, 'x'), r('b', 'expired', false, 'x')], ed)).toBe(1);
+  });
 });
 
 describe('nextFromWaitlist', () => {

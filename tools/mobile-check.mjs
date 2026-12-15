@@ -28,11 +28,11 @@ writeFileSync(probe, PROBE);
 const pool = resolve('tools/setup-pool.mjs');
 const PAGES = [
   ['anon', '/'], ['anon', '/einladung/gibtsnichtgibtsnicht'],
-  ['participant', '/'], ['participant', '/spiele'], ['participant', '/spiele/neu'], ['participant', '/sammlung'],
+  ['participant', '/'], ['participant', '/spiele'], ['participant', '/spiele/neu'],
   ['participant', '/info'], ['participant', '/faq'], ['participant', '/neuigkeiten'], ['participant', '/angaben'],
   ['helper', '/orga/teilnehmer'], ['helper', '/neuigkeiten'],
   ['admin', '/admin/zusagen'], ['admin', '/admin/einladungen'], ['admin', '/admin/rundmail'],
-  ['admin', '/admin/einstellungen'], ['admin', '/admin/ablauf'], ['admin', '/admin/faq'], ['admin', '/admin/rollen'],
+  ['admin', '/admin/einstellungen'], ['admin', '/admin/ablauf'], ['admin', '/admin/dienste'], ['admin', '/admin/faq'], ['admin', '/admin/rollen'],
 ].filter(([, p]) => p.includes(only));
 
 let bad = 0;

@@ -45,7 +45,8 @@ describe('M4-Routen', () => {
 });
 
 describe('Sammlung', () => {
-  it('/sammlung', () => expect(parseRoute('#/sammlung')).toEqual({ name: 'collection' }));
+  it('/sammlung (abgeschafft) → Startseite', () => expect(parseRoute('#/sammlung')).toEqual({ name: 'home' }));
+  it('/admin/dienste', () => expect(parseRoute('#/admin/dienste')).toEqual({ name: 'admin-duties' }));
 });
 
 describe('FAQ & Haus', () => {

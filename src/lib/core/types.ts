@@ -1,6 +1,6 @@
-export type RegStatus = 'registered' | 'confirmed' | 'waitlist' | 'cancelled';
+export type RegStatus = 'registered' | 'reserved' | 'confirmed' | 'waitlist' | 'expired' | 'cancelled';
 export type PriceCategory = 'regular' | 'reduced';
-export type MailKind = 'registered' | 'confirmed' | 'waitlist' | 'reminder';
+export type MailKind = 'registered' | 'open' | 'reserved' | 'confirmed' | 'waitlist' | 'expired' | 'reminder';
 export interface MailTemplate { subject: string; body: string }
 
 export type QuestionType = 'text' | 'bool' | 'choice';
@@ -45,15 +45,19 @@ export interface RegCore {
 }
 
 export const STATUS_LABEL: Record<RegStatus, string> = {
-  registered: 'Angemeldet',
+  registered: 'Vorangemeldet',
+  reserved: 'Platz reserviert',
   confirmed: 'Du bist dabei',
   waitlist: 'Warteliste',
+  expired: 'Platz verfallen',
   cancelled: 'Abgesagt',
 };
 
 export const STATUS_ADMIN: Record<RegStatus, string> = {
-  registered: 'Angemeldet',
+  registered: 'Vorangemeldet',
+  reserved: 'Reserviert',
   confirmed: 'Dabei',
   waitlist: 'Warteliste',
+  expired: 'Verfallen',
   cancelled: 'Abgesagt',
 };

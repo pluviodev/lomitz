@@ -14,7 +14,8 @@
 
   onMount(async () => {
     const ed = await activeEdition();
-    pool = await loadPool(ed.id);
+    // Nur Spiele der endgültig Angemeldeten (die eigenen liefert die Sicht immer mit)
+    pool = (await loadPool(ed.id)).filter((g) => g.reg_status === 'confirmed');
     interest = await loadInterest(pool.map((g) => g.id));
     loaded = true;
   });

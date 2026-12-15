@@ -2,9 +2,10 @@
   import { onMount } from 'svelte';
   import Nav from '../components/Nav.svelte';
   import { supabase } from '../lib/supabase';
-  import { activeEdition, type Edition } from '../lib/data';
+  import { activeEdition, loadChoices, loadDuties, loadPool, type Edition } from '../lib/data';
+  import { gameTitle } from '../lib/core/games.ts';
   import { buildQuestions } from '../lib/core/form.ts';
-  import { answerText, exportTable, filterRows, rowAmount, toCsv, type ListFilter, type OrgaRow } from '../lib/core/participants.ts';
+  import { answerText, dayText, exportTable, filterRows, rowAmount, toCsv, type ListFilter, type OrgaRow } from '../lib/core/participants.ts';
   import { formatEuro } from '../lib/core/money.ts';
   import { STATUS_ADMIN } from '../lib/core/types.ts';
 
@@ -16,7 +17,14 @@
   onMount(async () => {
     edition = await activeEdition();
     const { data } = await supabase.from('registrations').select('*, profiles(name, email)').eq('edition_id', edition.id);
-    rows = (data ?? []) as OrgaRow[];
+    const base = (data ?? []) as OrgaRow[];
+    const [duties, choices, pool] = await Promise.all([loadDuties(edition.id), loadChoices(base.map((r) => r.id)), loadPool(edition.id)]);
+    rows = base.map((r) => ({
+      ...r,
+      duties_text: choices.filter((c) => c.registration_id === r.id).sort((a, b) => a.day.localeCompare(b.day))
+        .map((c) => `${dayText(c.day).slice(0, 2)}: ${duties.find((d) => d.id === c.duty_id)?.name ?? 'nichts'}`).join(', '),
+      games_text: pool.filter((g) => g.registration_id === r.id).map(gameTitle).join(', '),
+    }));
   });
 
   const qs = $derived(edition ? buildQuestions(edition.form_config, edition) : []);
@@ -49,7 +57,9 @@
       <option value="all">Alle</option>
       <option value="confirmed">Dabei</option>
       <option value="waitlist">Warteliste</option>
-      <option value="registered">Angemeldet (offen)</option>
+      <option value="reserved">Reserviert (Eckdaten offen)</option>
+      <option value="registered">Vorangemeldet</option>
+      <option value="expired">Verfallen</option>
       <option value="cancelled">Abgesagt</option>
     </select>
     <select class="input" bind:value={f.paid} aria-label="Bezahlt">
@@ -76,6 +86,9 @@
       {#if open === r.id}
         <div class="answers">
           <div class="row"><span>Mail</span><b>{r.profiles.email}</b></div>
+          {#if r.arrival_day}<div class="row"><span>Anreise – Abreise</span><b>{dayText(r.arrival_day)} – {dayText(r.departure_day)}</b></div>{/if}
+          {#if r.duties_text}<div class="row"><span>Dienste</span><b>{r.duties_text}</b></div>{/if}
+          {#if r.games_text}<div class="row"><span>Spiele</span><b>{r.games_text}</b></div>{/if}
           {#if r.leftover_choice}<div class="row"><span>Restgeld</span><b>{r.leftover_choice === 'refund' ? 'zurück' : 'spenden'}</b></div>{/if}
           {#each qs as q (q.key)}
             <div class="row"><span>{q.label}</span><b>{answerText(q, r.answers[q.key]) || '–'}</b></div>

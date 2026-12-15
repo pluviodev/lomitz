@@ -26,7 +26,7 @@ export function sortForAdmission<T extends RegCore>(regs: T[], e: Pick<EditionCo
 }
 
 export function freeSeats(regs: RegCore[], e: Pick<EditionCore, 'capacity'>): number {
-  return Math.max(0, e.capacity - regs.filter((r) => r.status === 'confirmed').length);
+  return Math.max(0, e.capacity - regs.filter((r) => r.status === 'confirmed' || r.status === 'reserved').length);
 }
 
 export function nextFromWaitlist<T extends RegCore>(

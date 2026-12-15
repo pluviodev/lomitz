@@ -22,11 +22,10 @@
   let notice = $state<string | null>(null);
   let freeName = $state('');
   let saving = $state(false);
-  let bring = $state(true);
 
   const UNAVAILABLE = 'BoardGameGeek ist gerade nicht erreichbar – trag das Spiel unten einfach mit Namen ein.';
   const me = $derived(auth.profile?.id ?? '');
-  const canBring = $derived(!!reg && reg.status !== 'cancelled');
+  const canBring = $derived(!!reg && ['registered', 'reserved', 'confirmed', 'waitlist'].includes(reg.status));
 
   onMount(async () => {
     edition = await activeEdition();
@@ -62,7 +61,7 @@
   }
 
   const owners = (id: number) => pool.filter((g) => g.bgg_id === id).map((g) => g.owner_name);
-  const inMine = (id: number) => !!findInCollection(items, me, id);
+  const bringing = (id: number) => pool.some((g) => g.owner_id === me && g.bgg_id === id);
 
   async function addToCollection(row: { bgg_id: number } | { free_name: string }): Promise<string | null> {
     if ('bgg_id' in row) {
@@ -75,12 +74,12 @@
 
   async function finish(collectionId: string | null) {
     if (!collectionId) { saving = false; notice = 'Speichern hat nicht geklappt.'; return; }
-    if (canBring && bring && !pool.some((g) => g.collection_id === collectionId)) {
+    if (!pool.some((g) => g.collection_id === collectionId)) {
       const { error } = await supabase.from('brought_games').insert({ registration_id: reg!.id, collection_id: collectionId });
-      if (error) { saving = false; notice = 'In der Sammlung ist es, aber Mitbringen hat nicht geklappt.'; return; }
+      if (error) { saving = false; notice = 'Speichern hat nicht geklappt.'; return; }
     }
     saving = false;
-    location.hash = '#/sammlung';
+    location.hash = '#/';
   }
 
   async function pick(h: BggHit) {
@@ -92,8 +91,8 @@
     if (link) {
       const { error } = await supabase.from('collection_games').update({ bgg_id: h.bgg_id, free_name: null }).eq('id', link);
       saving = false;
-      if (error) { notice = error.code === '23505' ? 'Dieses Spiel ist schon in deiner Sammlung.' : 'Speichern hat nicht geklappt.'; return; }
-      location.hash = '#/sammlung';
+      if (error) { notice = error.code === '23505' ? 'Dieses Spiel hast du schon eingetragen.' : 'Speichern hat nicht geklappt.'; return; }
+      location.hash = '#/';
       return;
     }
     await finish(await addToCollection({ bgg_id: h.bgg_id }));
@@ -108,17 +107,16 @@
   }
 </script>
 
-<Nav active="collection" />
+<Nav active="games" />
 <main class="page">
-  <h1 class="h-display">{link ? 'Mit BGG verknüpfen' : 'Spiel hinzufügen'}</h1>
+  <h1 class="h-display">{link ? 'Mit BGG verknüpfen' : 'Spiel mitbringen'}</h1>
   {#if !ready}
     <p>Lädt …</p>
+  {:else if !canBring && !link}
+    <p class="notice">Spiele trägst du ein, sobald du für {edition?.title} angemeldet bist.</p>
   {:else}
     {#if !link}
-      <p class="expl">Das Spiel kommt in deine Sammlung und bleibt dort auch für die nächsten Jahre.</p>
-      {#if canBring}
-        <label class="check"><input type="checkbox" bind:checked={bring} /> Bringe ich zu {edition?.title} mit</label>
-      {/if}
+      <p class="expl">Welches Spiel bringst du zu {edition?.title} mit? Bringen andere dasselbe, steht es auf der Spiele-Seite trotzdem nur einmal.</p>
     {/if}
     {#if bggAvailable}
       <label class="label" for="q">Bei BoardGameGeek suchen</label>
@@ -130,7 +128,7 @@
           <li>
             <button class="hit" disabled={saving} onclick={() => pick(h)}>
               <b>{h.name}</b>{#if h.year} <span class="muted">({h.year})</span>{/if}
-              {#if inMine(h.bgg_id)}<span class="tag">in deiner Sammlung</span>{/if}
+              {#if bringing(h.bgg_id)}<span class="tag">bringst du schon mit</span>{/if}
               {#if o.length}<span class="tag lime">schon da: {o.join(', ')}</span>{/if}
             </button>
           </li>
@@ -159,6 +157,4 @@
   .free { display: grid; gap: 10px; max-width: 560px; }
   .input { max-width: 560px; }
   .expl { max-width: 560px; margin: 0 0 10px; }
-  .check { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 0 0 18px; }
-  .check input { width: 20px; height: 20px; accent-color: var(--ink); }
 </style>

@@ -4,6 +4,7 @@ import { sendAndLog } from '../_shared/send.ts';
 import { validateInvite } from '../../../src/lib/core/invite.ts';
 import { buildQuestions, priceCategoryFrom, validateAnswers } from '../../../src/lib/core/form.ts';
 import { amountFor } from '../../../src/lib/core/money.ts';
+import { openingText } from '../../../src/lib/core/commitment.ts';
 import { buildMail, mailVars } from '../../../src/lib/core/mail.ts';
 import type { EditionCore } from '../../../src/lib/core/types.ts';
 
@@ -13,7 +14,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 async function load(code: unknown) {
   if (typeof code !== 'string' || code.length < 10 || code.length > 64) return null;
   const { data: inv } = await service.from('invites')
-    .select('id, disabled, max_uses, use_count, kind, edition_id').eq('code', code).maybeSingle();
+    .select('id, disabled, max_uses, use_count, kind, edition_id, opens_at').eq('code', code).maybeSingle();
   if (!inv) return null;
   const { data: ed } = await service.from('editions').select('*').eq('id', inv.edition_id).maybeSingle();
   return { inv, ed: ed as Edition | null };
@@ -75,6 +76,7 @@ serve(async (req) => {
   const kind = confirmed ? 'confirmed' : 'registered';
   const mail = buildMail(kind, ed.mail_templates, mailVars(ed, {
     name: prof.name || name, amount: amountFor(category, ed), loginLink, portalLink: confirmed ? loginLink : SITE_URL,
+    opening: openingText(found.inv.opens_at, new Date()),
   }));
   const sent = await sendAndLog({
     editionId: ed.id, kind, toProfileId: prof.id, to: email, subject: mail.subject, text: mail.text,

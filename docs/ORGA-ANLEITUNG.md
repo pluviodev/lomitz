@@ -24,7 +24,9 @@ Das Portal funktioniert auf dem Handy genauso wie am Rechner.
 
 **Formularfragen:** Die festen Fragen (Kochhilfe, Kinder, Ermäßigung, Anmerkungen) an- oder abhaken. Eigene Fragen hinzufügen: Text, Ja/Nein oder Auswahl (Optionen mit Komma trennen), optional als Pflichtfeld.
 
-**Mail-Texte:** Anmeldung eingegangen, Du bist dabei, Warteliste, Erinnerung. Platzhalter werden pro Person ersetzt: `{name}`, `{titel}`, `{zeitraum}`, `{ort}`, `{betrag}`, `{empfaenger}`, `{iban}`, `{verwendungszweck}`, `{portal_link}`, `{login_link}`. „Standardtext wiederherstellen“ holt den Originaltext zurück.
+**Mail-Texte:** Vorab-Anmeldung eingegangen, Verbindliche Anmeldung ist offen, Platz reserviert, Du bist dabei, Warteliste, Reservierung verfallen, Erinnerung. Platzhalter werden pro Person ersetzt: `{name}`, `{titel}`, `{zeitraum}`, `{ort}`, `{betrag}`, `{empfaenger}`, `{iban}`, `{verwendungszweck}`, `{portal_link}`, `{login_link}`, `{freischaltung}` (z. B. „ab 10.01.2027, 18:00 Uhr“), `{frist}` (Ende der 48 Stunden). „Standardtext wiederherstellen“ holt den Originaltext zurück.
+
+**Einstellungen → Dienste:** Dienste anlegen (z. B. Schnibbeln, Kochen, Aufräumen), umbenennen, löschen. Teilnehmer geben pro Tag vor Ort einen Dienst oder „nichts“ an – das ist nur eine Angabe, keine feste Einteilung. Darunter „Wer will wann was machen“ als Grundlage für euren Dienstplan („(vorab)“ = noch nicht verbindlich angemeldet).
 
 **Einstellungen → Ablaufplan:** Punkte mit Tag, Uhrzeit, Titel und optionaler Beschreibung anlegen; mit ↑ ↓ sortieren. Erscheint auf „Info“ und in der Kalender-Datei.
 
@@ -39,24 +41,32 @@ Bearbeiten, mit ↑ ↓ sortieren, löschen. Wandert bei „Neue Ausgabe“ mit 
 ## 2. Einladen
 
 **Einladungen:** Für jede Gruppe einen Link anlegen:
-- **Orga-Team:** wer darüber kommt, ist sofort dabei und steht ganz oben.
-- **Stammgast:** Vorrang, wenn bis zur Stammgast-Frist angemeldet.
-- **Normal:** alle anderen.
+- **Orga-Team:** wer darüber kommt, ist sofort dabei (Eckdaten trotzdem eintragen, ohne Frist).
+- **Stammgast / Normal:** Anmeldung über den Link ist erst eine **Vorab-Anmeldung** (Account + Portal, unverbindlich) – so seht ihr früh, mit wie vielen ihr rechnen könnt.
+- **Verbindliche Anmeldung öffnet am:** Datum und Uhrzeit, ab der alle von diesem Link im Portal „Ich bin wirklich dabei“ tippen können. Jederzeit unter „ändern“ anpassbar. Stammgäste bekommen so z. B. einfach einen früheren Termin.
 - **Max. Anmeldungen:** leer = unbegrenzt.
 
-„Link kopieren“ und per WhatsApp/Mail verschicken. „Sperren“ macht einen Link sofort ungültig, „Löschen“ entfernt ihn (wer sich schon angemeldet hat, bleibt angemeldet).
+„Link kopieren“ und per WhatsApp/Mail verschicken. „Sperren“ macht einen Link sofort ungültig, „Löschen“ entfernt ihn (wer sich schon angemeldet hat, bleibt angemeldet – kann sich dann aber nicht mehr selbst verbindlich anmelden).
+
+**So läuft die verbindliche Anmeldung:**
+1. Zum eingestellten Zeitpunkt bekommen alle Vorangemeldeten des Links automatisch eine Mail („Jetzt verbindlich anmelden“).
+2. Wer zuerst tippt, bekommt einen Platz. Sind alle Plätze vergeben, landet man auf der Warteliste (in Klick-Reihenfolge).
+3. Mit Platz: 48 Stunden Zeit für die **Eckdaten** – Anreise, Abreise, Dienst je Tag, mindestens ein Spiel, das man mitbringt. Danach „Dabei“ + Mail mit Betrag und Bankdaten.
+4. Wer die Eckdaten schon vorab eingetragen hat, ist beim Tippen sofort „Dabei“.
+5. Ohne Eckdaten nach 48 Stunden verfällt der Platz (Mail an die Person), die nächste Person auf der Warteliste rückt automatisch nach. Das prüft das Portal alle 5 Minuten.
 
 ## 3. Zusagen
 
-**Zusagen** zeigt alle Anmeldungen in der richtigen Reihenfolge (Orga → Stammgäste in der Frist → alle nach Anmeldezeit) und „Frei: X von Y“.
-- **Dabei** oder **Warteliste** antippen → die passende Mail geht automatisch raus (bei „Dabei“ mit Betrag und Bankdaten).
-- Sagt jemand ab, schlägt das Portal oben vor, wer nachrücken sollte.
+**Zusagen** zeigt „Frei: X von Y“ und alle Anmeldungen nach Status: Dabei, Reserviert (mit Frist), Warteliste (Klick-Reihenfolge), Vorangemeldet, Verfallen, Abgesagt. Normalerweise läuft alles automatisch – hier greift ihr nur von Hand ein:
+- **Dabei** oder **Warteliste** antippen → die passende Mail geht raus (bei „Dabei“ mit Betrag und Bankdaten).
+- **zurücksetzen** = wieder vorangemeldet (z. B. jemand mit verfallenem Platz soll nochmal dürfen).
+- Sagt jemand ab, rückt die erste Person der Warteliste automatisch nach.
 - **⚠ Mail ging nicht raus:** Dann „erneut senden“ antippen. Bei einer Anmeldebestätigung bitte selbst kurz Bescheid geben.
 - „löschen“ entfernt eine Anmeldung ganz (z. B. doppelt angemeldet); der Account bleibt.
 
 ## 4. Bis zum Wochenende
 
-**Teilnehmerliste** (auch für Helfer): filtern nach Status, bezahlt, Kochhilfe, Kinder. Name antippen → alle Angaben. **Bezahlt-Haken** setzen, sobald das Geld da ist. **CSV-Export** öffnet sich in Excel, z. B. als Kochliste mit Unverträglichkeiten (vorher nach „Kochhilfe“ filtern oder alles exportieren).
+**Teilnehmerliste** (auch für Helfer): filtern nach Status, bezahlt, Kochhilfe (nur falls die Frage an ist), Kinder. Name antippen → alle Angaben inkl. Anreise, Abreise, Dienste, Spiele. **Bezahlt-Haken** setzen, sobald das Geld da ist. **CSV-Export** öffnet sich in Excel, mit Spalten für Anreise, Abreise, Dienste und Spiele – z. B. als Grundlage für Dienstplan und Kochliste mit Unverträglichkeiten.
 
 **Neuigkeiten:** Formular oben, erscheint bei allen unter „Neuigkeiten“.
 
@@ -71,16 +81,15 @@ Ab dem Tag nach dem Ende können alle auf „Mein Lomitz“ wählen, ob übriges
 ## 6. Nächstes Jahr
 
 **Einstellungen → ganz unten „Neue Ausgabe“:** Kurzname, Titel und Termin sind fürs nächste Jahr vorausgefüllt. „Neue Ausgabe anlegen“ → bestätigen.
-- **Übernommen:** alle Einstellungen, Bankdaten, Texte, Formularfragen, Mail-Texte, FAQ & Haus, Ablaufplan (auf die neuen Tage verschoben, auch die Fristen).
+- **Übernommen:** alle Einstellungen, Bankdaten, Texte, Formularfragen, Mail-Texte, Dienste, FAQ & Haus, Ablaufplan (auf die neuen Tage verschoben, auch die Fristen).
 - **Startet leer:** Anmeldungen, Einladungslinks, mitgebrachte Spiele, Neuigkeiten.
-- **Bleibt:** alle Accounts, Rollen und die privaten Spielesammlungen.
+- **Bleibt:** alle Accounts und Rollen.
 Danach Einstellungen kurz durchsehen und neue Einladungslinks anlegen.
 
 ## 7. Was Teilnehmer sehen
 
-- **Mein Lomitz:** Status, Beitrag, Überweisungsdaten (sobald dabei), eigene Spiele, Absagen (nach dem Stichtag mit Kostenhinweis), nach dem Event die Restgeld-Wahl.
-- **Spiele:** alle mitgebrachten Spiele mit Bild, Spielerzahl, Dauer, Komplexität; Filter; „Will ich spielen“ / „Kann ich erklären“.
-- **Sammlung:** eigene Spiele über die Jahre; Haken „bringe ich mit“. Wer seine Sammlung „für andere sichtbar“ macht, bei dem können sich andere Spiele wünschen.
+- **Mein Lomitz:** Status, Termin bzw. Knopf „Ich bin wirklich dabei“, Frist, Eckdaten (auch schon vorab), Beitrag, Überweisungsdaten (sobald dabei), eigene Spiele, Absagen (nach dem Stichtag mit Kostenhinweis), nach dem Event die Restgeld-Wahl.
+- **Spiele:** alle Spiele, die die „Dabei“-Leute mitbringen (gleiche Spiele nur einmal, mit allen Namen), mit Bild, Spielerzahl, Dauer, Komplexität; Filter; „Will ich spielen“ / „Kann ich erklären“.
 - **Info:** Infotext, Ablaufplan, wer dabei ist, Knopf „In den Kalender“.
 - **FAQ & Haus:** häufige Fragen, Hausordnung, Spülmaschine, Checkliste vor der Abreise zum Abhaken.
 - **Meine Angaben:** Formularantworten ändern, Passwort festlegen, Account löschen.

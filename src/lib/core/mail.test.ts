@@ -37,6 +37,15 @@ describe('buildMail', () => {
   });
 });
 
+describe('M6-Mails', () => {
+  it('Frist und Freischaltung werden eingesetzt', () => {
+    const v = mailVars(e, { name: 'Mara', portalLink: 'https://x/', deadline: '12.01.2027, 18:00 Uhr', opening: 'ab sofort' });
+    expect(buildMail('reserved', null, v).text).toContain('bis 12.01.2027, 18:00 Uhr');
+    expect(buildMail('registered', null, v).text).toContain('ab sofort');
+    expect(buildMail('open', null, v).text).toContain('https://x/');
+  });
+});
+
 describe('Erinnerung und Ort', () => {
   it('{ort} aus Ort und Adresse, Erinnerung ohne offene Platzhalter', () => {
     const v = mailVars(e, { name: 'Mara', portalLink: 'https://x/' });

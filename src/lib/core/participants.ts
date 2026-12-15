@@ -2,6 +2,10 @@ import type { Answers, Question } from './form.ts';
 import type { EditionCore, PriceCategory, RegCore, RegStatus } from './types.ts';
 import { STATUS_ADMIN } from './types.ts';
 import { amountFor } from './money.ts';
+import { formatDayLabel } from './dates.ts';
+
+/** „Freitag, 12. März“ */
+export const dayText = (d: string | null | undefined) => (d ? formatDayLabel(d) : '');
 
 export interface OrgaRow extends RegCore {
   profile_id: string;
@@ -12,6 +16,11 @@ export interface OrgaRow extends RegCore {
   answers: Answers;
   leftover_choice: 'refund' | 'donate' | null;
   profiles: { name: string; email: string };
+  arrival_day?: string | null;
+  departure_day?: string | null;
+  /** von der Seite ergänzt: „Fr: Kochen, Sa: nichts“ und mitgebrachte Spiele */
+  duties_text?: string;
+  games_text?: string;
 }
 
 export interface ListFilter {
@@ -47,10 +56,11 @@ export function exportTable(
   rows: OrgaRow[], qs: Question[], e: Pick<EditionCore, 'price_regular' | 'price_reduced'>,
 ): string[][] {
   return [
-    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld', ...qs.map((q) => q.label)],
+    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld', 'Anreise', 'Abreise', 'Dienste', 'Spiele', ...qs.map((q) => q.label)],
     ...rows.map((r) => [
       r.profiles.name, r.profiles.email, STATUS_ADMIN[r.status], group(r),
       String(rowAmount(r, e)).replace('.', ','), r.paid ? 'ja' : 'nein', r.leftover_choice ? LEFTOVER[r.leftover_choice] : '',
+      dayText(r.arrival_day), dayText(r.departure_day), r.duties_text ?? '', r.games_text ?? '',
       ...qs.map((q) => answerText(q, r.answers[q.key])),
     ]),
   ];

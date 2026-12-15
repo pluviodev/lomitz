@@ -17,6 +17,7 @@ export interface PoolGame {
   max_players: number | null;
   playing_time: number | null;
   weight: number | null;
+  reg_status?: string;
 }
 export type InterestKind = 'play' | 'teach';
 export interface Interest { brought_game_id: string; profile_id: string; kind: InterestKind; name: string }

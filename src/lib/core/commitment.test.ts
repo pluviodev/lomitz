@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { openingOf, openingText, stayDays, validateDetails, type DetailsInput } from './commitment.ts';
+
+describe('openingOf', () => {
+  const now = new Date('2027-01-10T17:00:00Z');
+  it('ohne Zeitpunkt → unset', () => {
+    expect(openingOf(null, now)).toEqual({ state: 'unset' });
+  });
+  it('Zukunft → soon, Vergangenheit/jetzt → open', () => {
+    expect(openingOf('2027-01-10T17:00:01Z', now).state).toBe('soon');
+    expect(openingOf('2027-01-10T17:00:00Z', now).state).toBe('open');
+    expect(openingOf('2026-12-01T00:00:00Z', now).state).toBe('open');
+  });
+});
+
+describe('openingText', () => {
+  const now = new Date('2027-01-10T17:00:00Z');
+  it('Termin folgt / ab sofort / ab Datum in Berliner Zeit', () => {
+    expect(openingText(null, now)).toContain('noch bekannt');
+    expect(openingText('2027-01-01T00:00:00Z', now)).toBe('ab sofort');
+    expect(openingText('2027-01-15T17:00:00Z', now)).toBe('ab 15.01.2027, 18:00 Uhr');
+  });
+});
+
+describe('stayDays', () => {
+  const days = ['2027-03-11', '2027-03-12', '2027-03-13', '2027-03-14'];
+  it('nur Tage von Anreise bis Abreise', () => {
+    expect(stayDays(days, '2027-03-12', '2027-03-13')).toEqual(['2027-03-12', '2027-03-13']);
+  });
+  it('Abreise vor Anreise → leer', () => {
+    expect(stayDays(days, '2027-03-13', '2027-03-12')).toEqual([]);
+  });
+});
+
+describe('validateDetails', () => {
+  const days = ['2027-03-11', '2027-03-12', '2027-03-13', '2027-03-14'];
+  const ok: DetailsInput = {
+    arrival: '2027-03-11', departure: '2027-03-14',
+    choices: { '2027-03-11': null, '2027-03-12': 'koch', '2027-03-13': null, '2027-03-14': null },
+  };
+  it('vollständig → keine Fehler', () => {
+    expect(validateDetails(ok, days, 1)).toEqual({});
+  });
+  it('An-/Abreise müssen Tage der Ausgabe sein, Abreise nicht vor Anreise', () => {
+    expect(validateDetails({ ...ok, arrival: '2027-03-10' }, days, 1).arrival).toBeTruthy();
+    expect(validateDetails({ ...ok, arrival: '2027-03-13', departure: '2027-03-12' }, days, 1).departure).toBeTruthy();
+  });
+  it('jeder Tag vor Ort braucht eine Wahl (auch „nichts“), Tage außerhalb zählen nicht', () => {
+    const e = validateDetails({ ...ok, arrival: '2027-03-12', choices: { '2027-03-12': 'koch' } }, days, 1);
+    expect(e['day:2027-03-13']).toBeTruthy();
+    expect(e['day:2027-03-11']).toBeUndefined();
+  });
+  it('mindestens ein Spiel ist Pflicht', () => {
+    expect(validateDetails(ok, days, 0).games).toBeTruthy();
+  });
+});

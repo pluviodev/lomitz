@@ -82,7 +82,7 @@ describe('register', () => {
     expect(r.body).toEqual({ status: 'ok', confirmed: false, mail: 'skipped' });
     const id = await profileId(mail('a'));
     const { data: reg } = await service.from('registrations').select('status, is_returning, amount, answers').eq('profile_id', id!).single();
-    expect(reg).toMatchObject({ status: 'registered', is_returning: true, answers: { children: 'keins', notes: 'Laktose', cooking: false } });
+    expect(reg).toMatchObject({ status: 'registered', is_returning: true, answers: { children: 'keins', notes: 'Laktose' } });
     expect(Number(reg!.amount)).toBeGreaterThan(0);
     const { data: inv } = await service.from('invites').select('use_count').eq('id', inviteId).single();
     expect(inv!.use_count).toBe(1);

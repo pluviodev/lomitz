@@ -3,9 +3,12 @@
   import headImg from '../../assets/fotos/spielabend-verwaschen.jpg';
   import Nav from '../components/Nav.svelte';
   import Unreachable from '../components/Unreachable.svelte';
+  import DetailsForm from '../components/DetailsForm.svelte';
   import { auth } from '../lib/session.svelte';
   import { supabase } from '../lib/supabase';
-  import { activeEdition, myRegistration, type Edition, type Registration } from '../lib/data';
+  import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, type Edition, type Registration } from '../lib/data';
+  import { openingOf } from '../lib/core/commitment.ts';
+  import { formatDayLabel } from '../lib/core/dates.ts';
   import { formatDateRange, formatDateTime } from '../lib/core/dates.ts';
   import { amountFor, formatEuro, paymentReference } from '../lib/core/money.ts';
   import { cancelFeeApplies, leftoverOpen } from '../lib/core/deadlines.ts';
@@ -22,6 +25,18 @@
   let cancelling = $state(false);
   let mine = $state<PoolGame[]>([]);
   let interest = $state<Interest[]>([]);
+  let opensAt = $state<string | null>(null);
+  let now = $state(new Date());
+  let confirmCommit = $state(false);
+  let committing = $state(false);
+  let commitMsg = $state<string | null>(null);
+  let editDetails = $state(false);
+  let dutyText = $state<{ day: string; text: string }[]>([]);
+
+  $effect(() => {
+    const t = setInterval(() => (now = new Date()), 30_000);
+    return () => clearInterval(t);
+  });
 
   onMount(load);
 
@@ -29,6 +44,12 @@
     try {
       edition = await activeEdition();
       reg = await myRegistration(edition.id);
+      if (reg) {
+        opensAt = await myOpening(reg.id);
+        const [duties, choices] = await Promise.all([loadDuties(edition.id), loadChoices([reg.id])]);
+        dutyText = choices.sort((a, b) => a.day.localeCompare(b.day))
+          .map((c) => ({ day: c.day, text: duties.find((d) => d.id === c.duty_id)?.name ?? 'nichts' }));
+      }
       const pool = await loadPool(edition.id);
       mine = pool.filter((g) => g.owner_id === auth.profile?.id);
       interest = await loadInterest(mine.map((g) => g.id));
@@ -48,6 +69,25 @@
     if (!error) reg = data as Registration;
   }
 
+  async function commit() {
+    committing = true;
+    commitMsg = null;
+    try {
+      const r = await callFunction<{ ok?: boolean; status?: string; error?: string }>('admission', { action: 'commit' });
+      if (!r.ok) commitMsg = r.error === 'not_open' ? 'Die verbindliche Anmeldung ist noch nicht offen.' : 'Das hat nicht geklappt – bitte nochmal versuchen.';
+    } catch {
+      commitMsg = 'Das hat nicht geklappt – bitte nochmal versuchen.';
+    }
+    committing = false;
+    confirmCommit = false;
+    await load();
+  }
+
+  async function detailsSaved() {
+    editDetails = false;
+    await load();
+  }
+
   async function removeGame(id: string) {
     await supabase.from('brought_games').delete().eq('id', id);
     mine = mine.filter((g) => g.id !== id);
@@ -61,6 +101,11 @@
       .eq('id', reg!.id).select('*').single();
     if (!error) reg = data as Registration;
   }
+  const opening = $derived(openingOf(opensAt, now));
+  const ACTIVE = ['registered', 'reserved', 'confirmed', 'waitlist'];
+  const needsDetails = $derived(!!reg && ACTIVE.includes(reg.status) && !reg.details_done_at);
+  const canBringGames = $derived(!!reg && ACTIVE.includes(reg.status));
+  const draft = $derived(!!reg && (reg.status === 'registered' || reg.status === 'waitlist'));
   const feeApplies = $derived(edition ? cancelFeeApplies(new Date(), edition) : false);
 </script>
 
@@ -80,13 +125,50 @@
           <p>Für {edition.title} bist du noch nicht angemeldet. Die Anmeldung läuft über einen Einladungslink der Orga.</p>
         {:else}
           <div class="st" class:off={reg.status === 'cancelled'}>{STATUS_LABEL[reg.status]}</div>
-          {#if reg.status === 'registered'}<p class="hint">Die Orga meldet sich bald, ob du dabei bist.</p>{/if}
+          {#if reg.status === 'registered'}
+            <div class="commit">
+              {#if opening.state === 'unset'}
+                <p>Deine Vorab-Anmeldung ist da. Wann die <b>verbindliche Anmeldung</b> öffnet, gibt die Orga noch bekannt – du bekommst dann eine Mail.</p>
+              {:else if opening.state === 'soon'}
+                <p>Die <b>verbindliche Anmeldung</b> öffnet am <b>{formatDateTime(opening.at)} Uhr</b>. Dann gilt: Wer zuerst kommt, bekommt einen Platz.</p>
+              {:else if !confirmCommit}
+                <p>Die verbindliche Anmeldung ist offen – wer zuerst kommt, bekommt einen Platz.</p>
+                <button class="btn" onclick={() => (confirmCommit = true)}>Ich bin wirklich dabei</button>
+              {:else}
+                {#if reg.details_done_at}
+                  <p><b>Verbindlich anmelden?</b> Deine Eckdaten sind schon da – bekommst du einen Platz, bist du sofort dabei und überweist dann {formatEuro(amount)}.</p>
+                {:else}
+                  <p><b>Verbindlich anmelden?</b> Bekommst du einen Platz, ist er 48 Stunden für dich reserviert. In der Zeit trägst du deine Eckdaten ein, danach überweist du {formatEuro(amount)}. Tipp: Trag sie unten schon vorher ein, dann bist du sofort dabei.</p>
+                {/if}
+                <button class="btn" onclick={commit} disabled={committing}>{committing ? 'Einen Moment …' : 'Ja, ich bin dabei'}</button>
+                <button class="btn btn-o" onclick={() => (confirmCommit = false)}>Doch nicht</button>
+              {/if}
+              {#if commitMsg}<p class="err" role="alert">{commitMsg}</p>{/if}
+            </div>
+          {/if}
+          {#if reg.status === 'reserved' && reg.reserved_until}
+            <p class="hint"><b>Dein Platz ist bis {formatDateTime(reg.reserved_until)} Uhr reserviert.</b> Trag bis dahin deine Eckdaten ein – sonst verfällt er und geht an die nächste Person auf der Warteliste.</p>
+          {/if}
           {#if reg.status === 'waitlist'}<p class="hint">Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.</p>{/if}
+          {#if reg.status === 'expired'}<p class="hint">Deine Eckdaten kamen nicht rechtzeitig, der Platz ist weitergegangen. Wenn du trotzdem mitkommen möchtest, melde dich bei der Orga.</p>{/if}
+          {#if needsDetails || editDetails}
+            <h2 class="dh">{editDetails ? 'Eckdaten ändern' : draft ? 'Deine Eckdaten – schon mal vorab' : 'Deine Eckdaten'}</h2>
+            {#if draft && !editDetails}<p class="hint">Wenn du sie jetzt schon einträgst, bist du beim verbindlichen Anmelden sofort dabei (sofern ein Platz frei ist).</p>{/if}
+            <DetailsForm {edition} {reg} gameCount={mine.length} onsaved={detailsSaved} />
+            {#if editDetails}<button class="lnk" onclick={() => (editDetails = false)}>abbrechen</button>{/if}
+          {/if}
           <div class="rows">
             <div class="row"><span>Zeitraum</span><b>{formatDateRange(edition.starts_on, edition.ends_on)}</b></div>
             <div class="row"><span>Beitrag</span><b>{formatEuro(amount)}</b></div>
             {#if reg.status === 'confirmed'}
               <div class="row"><span>Bezahlt</span><b>{reg.paid ? 'ja' : 'noch offen'}</b></div>
+            {/if}
+            {#if reg.details_done_at && reg.arrival_day && reg.departure_day && !editDetails}
+              <div class="row"><span>Anreise</span><b>{formatDayLabel(reg.arrival_day)}</b></div>
+              <div class="row"><span>Abreise</span><b>{formatDayLabel(reg.departure_day)}</b></div>
+              {#each dutyText as t (t.day)}
+                <div class="row"><span>Dienst {formatDayLabel(t.day).split(',')[0]}</span><b>{t.text}</b></div>
+              {/each}
             {/if}
             <div class="row"><span>Angemeldet am</span><b>{formatDateTime(reg.registered_at)}</b></div>
           </div>
@@ -110,7 +192,10 @@
               Verwendungszweck: <b>{paymentReference(edition.payment_reference_pattern, name, edition)}</b>
             </div>
           {/if}
-          {#if reg.status !== 'cancelled'}
+          {#if reg.details_done_at && !editDetails && ACTIVE.includes(reg.status)}
+            <button class="lnk edit" onclick={() => (editDetails = true)}>Eckdaten ändern</button>
+          {/if}
+          {#if reg.status !== 'cancelled' && reg.status !== 'expired'}
             {#if !confirmCancel}
               <button class="btn btn-o cancel" onclick={() => (confirmCancel = true)}>Absagen</button>
             {:else}
@@ -142,10 +227,11 @@
             <p>Du bringst noch keine Spiele mit.</p>
           {/each}
         </div>
-        {#if reg && reg.status !== 'cancelled'}
+        {#if canBringGames}
           <a class="add" href="#/spiele/neu">+ Spiel eintragen</a>
+        {:else}
+          <p class="hint">Spiele kannst du gerade nicht eintragen.</p>
         {/if}
-        <a class="col" href="#/sammlung">Meine Sammlung →</a>
       </section>
     </div>
   {/if}
@@ -174,7 +260,10 @@
   .mg b { font-weight: 800; font-size: 17px; }
   .mg span { font-size: 13px; opacity: .75; }
   .lnk { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
-  .col { display: inline-block; margin-top: 10px; font-weight: 800; font-size: 13px; }
+  .commit { display: grid; gap: 10px; margin-top: 12px; }
+  .commit p { margin: 0; }
+  .dh { margin: 22px 0 0; font-size: 20px; }
+  .edit { margin-top: 12px; display: block; }
   .add { display: block; margin-top: 14px; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
   @media (min-width: 700px) {
     .head { height: 210px; padding: 0 40px 26px; }

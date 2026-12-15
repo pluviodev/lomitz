@@ -1,0 +1,47 @@
+/** Verbindliche Anmeldung (M6): Freischaltung, Eckdaten, Dienste. */
+import { formatDateTime } from './dates.ts';
+
+export const RESERVE_HOURS = 48;
+
+export type Opening = { state: 'unset' } | { state: 'soon' | 'open'; at: string };
+
+export function openingOf(opensAt: string | null, now: Date): Opening {
+  if (!opensAt) return { state: 'unset' };
+  return { state: Date.parse(opensAt) <= now.getTime() ? 'open' : 'soon', at: opensAt };
+}
+
+/** Für Mails: „ab sofort“ / „ab 10.01.2027, 18:00 Uhr“ / Termin folgt. */
+export function openingText(opensAt: string | null, now: Date): string {
+  const o = openingOf(opensAt, now);
+  if (o.state === 'unset') return 'den Termin gibt die Orga noch bekannt';
+  return o.state === 'open' ? 'ab sofort' : `ab ${formatDateTime(o.at)} Uhr`;
+}
+
+/** Tage vor Ort: Anreise bis Abreise (inklusive). */
+export function stayDays(days: string[], arrival: string, departure: string): string[] {
+  return days.filter((d) => d >= arrival && d <= departure);
+}
+
+export interface Duty { id: string; name: string; sort: number }
+
+export interface DetailsInput {
+  arrival: string;
+  departure: string;
+  /** Tag → Dienst-ID, null = nichts, fehlt = noch nicht gewählt */
+  choices: Record<string, string | null | undefined>;
+}
+
+export function validateDetails(input: DetailsInput, days: string[], gameCount: number): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (!days.includes(input.arrival)) errors.arrival = 'Bitte wähle deinen Anreisetag';
+  if (!days.includes(input.departure)) errors.departure = 'Bitte wähle deinen Abreisetag';
+  else if (!errors.arrival && input.departure < input.arrival) errors.departure = 'Die Abreise liegt vor der Anreise';
+  if (!errors.arrival && !errors.departure) {
+    for (const d of stayDays(days, input.arrival, input.departure)) {
+      const c = input.choices[d];
+      if (c === undefined) errors[`day:${d}`] = 'Bitte wähle einen Dienst oder „nichts“';
+    }
+  }
+  if (gameCount < 1) errors.games = 'Trag mindestens ein Spiel ein, das du auf jeden Fall mitbringst';
+  return errors;
+}

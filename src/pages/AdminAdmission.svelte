@@ -3,7 +3,7 @@
   import Nav from '../components/Nav.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, callFunction, type Edition, type Registration } from '../lib/data';
-  import { freeSeats, hasPriority, nextFromWaitlist, sortForAdmission } from '../lib/core/admission.ts';
+  import { freeSeats } from '../lib/core/admission.ts';
   import { STATUS_ADMIN, type RegStatus } from '../lib/core/types.ts';
   import { formatDateTime } from '../lib/core/dates.ts';
   import { lastMailProblem, type MailLogRow } from '../lib/core/mail.ts';
@@ -39,10 +39,17 @@
     await load();
   }
 
-  const sorted = $derived(edition ? sortForAdmission(regs, edition) : []);
   const cancelled = $derived(regs.filter((r) => r.status === 'cancelled'));
   const free = $derived(edition ? freeSeats(regs, edition) : 0);
-  const suggestion = $derived(edition ? nextFromWaitlist(regs, edition) : null);
+  const at = (r: Row) => Date.parse(r.committed_at ?? r.registered_at);
+  const GROUPS: { status: RegStatus; title: string; expl: string }[] = [
+    { status: 'confirmed', title: 'Dabei', expl: 'Eckdaten sind da (Orga-Team und von Hand Zugesagte ggf. noch ohne).' },
+    { status: 'reserved', title: 'Reserviert', expl: 'Haben einen Platz und 48 Stunden für ihre Eckdaten.' },
+    { status: 'waitlist', title: 'Warteliste', expl: 'In Klick-Reihenfolge. Wird ein Platz frei, rückt die erste Person automatisch nach (alle 5 Minuten geprüft).' },
+    { status: 'registered', title: 'Vorangemeldet', expl: 'Noch nicht verbindlich angemeldet.' },
+    { status: 'expired', title: 'Verfallen', expl: 'Eckdaten kamen nicht rechtzeitig. „zurücksetzen“ = wieder vorangemeldet.' },
+  ];
+  const inGroup = (s: RegStatus) => regs.filter((r) => r.status === s).sort((a, b) => at(a) - at(b));
 
   async function removeReg(r: Row) {
     const { error } = await supabase.from('registrations').delete().eq('id', r.id);
@@ -51,7 +58,7 @@
     await load();
   }
 
-  async function setStatus(r: Row, status: Exclude<RegStatus, 'cancelled'>) {
+  async function setStatus(r: Row, status: 'registered' | 'confirmed' | 'waitlist') {
     busy = r.id;
     message = null;
     const res = await callFunction<{ ok?: boolean; mail?: string; error?: string }>('set-status', { registration_id: r.id, status });
@@ -68,51 +75,56 @@
   <h1 class="h-display">Zusagen</h1>
   {#if edition}
     <p class="free"><b>Frei: {free} von {edition.capacity}</b></p>
-    {#if suggestion}
-      <p class="notice">Platz frei – Vorschlag: <b>{suggestion.profiles.name}</b>
-        ({STATUS_ADMIN[suggestion.status]}{hasPriority(suggestion, edition) ? ', Stammgast in Frist' : ''})</p>
-    {/if}
     {#if message}<p class="notice" role="status">{message}</p>{/if}
 
-    <h2>Reihenfolge nach Regel</h2>
-    <p class="expl">Orga-Team zuerst, dann Stammgäste, die sich bis {edition.returning_deadline?.split('-').reverse().join('.') ?? '–'} angemeldet haben; danach alle nach Anmeldezeit.</p>
-    {#each sorted as r, i (r.id)}
-      <div class="reg">
-        <div class="who">
-          <span class="nr">{i + 1}</span>
-          <div>
-            <b>{r.profiles.name}</b>
-            {#if r.is_orga}<span class="tag lime">Orga</span>{:else if hasPriority(r, edition)}<span class="tag lime">Stammgast</span>{:else if r.is_returning}<span class="tag">Stammgast, nach Frist</span>{/if}
-            <div class="meta">{formatDateTime(r.registered_at)} · {r.profiles.email}</div>
-            {#if problemOf(r)}
-              <div class="mailerr">⚠ Mail ging nicht raus ({problemOf(r)?.error})
-                {#if r.status === 'confirmed' || r.status === 'waitlist'}
-                  <button class="lnk" disabled={busy === r.id} onclick={() => resend(r)}>erneut senden</button>
-                {:else}– bitte selbst Bescheid geben{/if}
+    {#each GROUPS as g (g.status)}
+      {@const list = inGroup(g.status)}
+      {#if list.length}
+        <h2>{g.title} ({list.length})</h2>
+        <p class="expl">{g.expl}</p>
+        {#each list as r, i (r.id)}
+          <div class="reg">
+            <div class="who">
+              <span class="nr">{i + 1}</span>
+              <div>
+                <b>{r.profiles.name}</b>
+                {#if r.is_orga}<span class="tag lime">Orga</span>{:else if r.is_returning}<span class="tag">Stammgast</span>{/if}
+                <div class="meta">
+                  {#if r.committed_at}verbindlich {formatDateTime(r.committed_at)}{:else}vorangemeldet {formatDateTime(r.registered_at)}{/if}
+                  · {r.profiles.email}
+                </div>
+                {#if r.status === 'reserved' && r.reserved_until}<div class="meta"><b>Frist bis {formatDateTime(r.reserved_until)} Uhr</b></div>{/if}
+                {#if r.status === 'confirmed' && !r.details_done_at}<div class="meta"><b>Eckdaten fehlen noch</b></div>{/if}
+                {#if problemOf(r)}
+                  <div class="mailerr">⚠ Mail ging nicht raus ({problemOf(r)?.error})
+                    {#if r.status === 'confirmed' || r.status === 'waitlist'}
+                      <button class="lnk" disabled={busy === r.id} onclick={() => resend(r)}>erneut senden</button>
+                    {:else}– bitte selbst Bescheid geben{/if}
+                  </div>
+                {/if}
+              </div>
+              <span class="tag" class:lime={r.status === 'confirmed'}>{STATUS_ADMIN[r.status]}</span>
+            </div>
+            <div class="acts">
+              <button class="btn" disabled={busy === r.id || r.status === 'confirmed'} onclick={() => setStatus(r, 'confirmed')}>Dabei</button>
+              <button class="btn btn-o" disabled={busy === r.id || r.status === 'waitlist'} onclick={() => setStatus(r, 'waitlist')}>Warteliste</button>
+              {#if r.status !== 'registered'}
+                <button class="lnk" disabled={busy === r.id} onclick={() => setStatus(r, 'registered')}>zurücksetzen</button>
+              {/if}
+              <button class="lnk" onclick={() => (confirmDel = r.id)}>löschen</button>
+            </div>
+            {#if confirmDel === r.id}
+              <div class="really">
+                <span>Anmeldung von {r.profiles.name} löschen? Eingetragene Spiele und Dienste fallen mit weg, der Account bleibt.</span>
+                <button class="lnk" onclick={() => removeReg(r)}>Ja, löschen</button>
+                <button class="lnk" onclick={() => (confirmDel = null)}>Abbrechen</button>
               </div>
             {/if}
           </div>
-          <span class="tag" class:lime={r.status === 'confirmed'}>{STATUS_ADMIN[r.status]}</span>
-        </div>
-        <div class="acts">
-          <button class="btn" disabled={busy === r.id || r.status === 'confirmed'} onclick={() => setStatus(r, 'confirmed')}>Dabei</button>
-          <button class="btn btn-o" disabled={busy === r.id || r.status === 'waitlist'} onclick={() => setStatus(r, 'waitlist')}>Warteliste</button>
-          {#if r.status !== 'registered'}
-            <button class="lnk" disabled={busy === r.id} onclick={() => setStatus(r, 'registered')}>zurücksetzen</button>
-          {/if}
-          <button class="lnk" onclick={() => (confirmDel = r.id)}>löschen</button>
-        </div>
-        {#if confirmDel === r.id}
-          <div class="really">
-            <span>Anmeldung von {r.profiles.name} löschen? Eingetragene Spiele fallen mit weg, der Account bleibt.</span>
-            <button class="lnk" onclick={() => removeReg(r)}>Ja, löschen</button>
-            <button class="lnk" onclick={() => (confirmDel = null)}>Abbrechen</button>
-          </div>
-        {/if}
-      </div>
-    {:else}
-      <p>Noch keine Anmeldungen.</p>
+        {/each}
+      {/if}
     {/each}
+    {#if !regs.length}<p>Noch keine Anmeldungen.</p>{/if}
 
     {#if cancelled.length}
       <h2>Abgesagt</h2>

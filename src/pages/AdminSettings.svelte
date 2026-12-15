@@ -24,9 +24,12 @@
   let qMsg = $state<string | null>(null);
 
   const KINDS: { kind: MailKind; label: string }[] = [
-    { kind: 'registered', label: 'Anmeldung eingegangen' },
-    { kind: 'confirmed', label: 'Du bist dabei' },
+    { kind: 'registered', label: 'Vorab-Anmeldung eingegangen' },
+    { kind: 'open', label: 'Verbindliche Anmeldung ist offen' },
+    { kind: 'reserved', label: 'Platz reserviert (48 h für Eckdaten)' },
+    { kind: 'confirmed', label: 'Du bist dabei (mit Kontodaten)' },
     { kind: 'waitlist', label: 'Warteliste' },
+    { kind: 'expired', label: 'Reservierung verfallen' },
     { kind: 'reminder', label: 'Erinnerung vor dem Wochenende' },
   ];
   let mails = $state<Record<MailKind, MailTemplate> | null>(null);
@@ -46,12 +49,8 @@
     };
     reducedOn = e.price_reduced !== null;
     cfg = e.form_config;
-    mails = {
-      registered: e.mail_templates?.registered ?? { ...DEFAULT_MAILS.registered },
-      confirmed: e.mail_templates?.confirmed ?? { ...DEFAULT_MAILS.confirmed },
-      waitlist: e.mail_templates?.waitlist ?? { ...DEFAULT_MAILS.waitlist },
-      reminder: e.mail_templates?.reminder ?? { ...DEFAULT_MAILS.reminder },
-    };
+    mails = Object.fromEntries((Object.keys(DEFAULT_MAILS) as MailKind[])
+      .map((k) => [k, e.mail_templates?.[k] ?? { ...DEFAULT_MAILS[k] }])) as Record<MailKind, MailTemplate>;
   });
 
   async function saveEdition(ev: SubmitEvent) {
@@ -226,7 +225,7 @@
     </div>
 
     <h2>Mail-Texte</h2>
-    <p class="hint">Platzhalter: {'{name} {titel} {zeitraum} {ort} {betrag} {empfaenger} {iban} {verwendungszweck} {portal_link} {login_link}'}</p>
+    <p class="hint">Platzhalter: {'{name} {titel} {zeitraum} {ort} {betrag} {empfaenger} {iban} {verwendungszweck} {portal_link} {login_link} {freischaltung} {frist}'}</p>
     {#each KINDS as k (k.kind)}
       <div class="box">
         <span class="label">{k.label}</span>

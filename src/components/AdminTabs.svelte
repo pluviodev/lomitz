@@ -1,7 +1,8 @@
 <script lang="ts">
-  let { active }: { active: 'settings' | 'schedule' | 'faq' | 'roles' } = $props();
+  let { active }: { active: 'settings' | 'duties' | 'schedule' | 'faq' | 'roles' } = $props();
   const tabs = [
     { id: 'settings', href: '#/admin/einstellungen', label: 'Einstellungen' },
+    { id: 'duties', href: '#/admin/dienste', label: 'Dienste' },
     { id: 'schedule', href: '#/admin/ablauf', label: 'Ablaufplan' },
     { id: 'faq', href: '#/admin/faq', label: 'FAQ & Haus' },
     { id: 'roles', href: '#/admin/rollen', label: 'Rollen' },
