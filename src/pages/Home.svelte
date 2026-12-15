@@ -83,6 +83,14 @@
     await load();
   }
 
+  // Nur die eigenen Spiele neu laden – das offene Eckdaten-Formular behält seine Eingaben
+  async function reloadGames() {
+    if (!edition) return;
+    const pool = await loadPool(edition.id);
+    mine = pool.filter((g) => g.owner_id === auth.profile?.id);
+    interest = await loadInterest(mine.map((g) => g.id));
+  }
+
   async function detailsSaved() {
     editDetails = false;
     await load();
@@ -154,7 +162,7 @@
           {#if needsDetails || editDetails}
             <h2 class="dh">{editDetails ? 'Eckdaten ändern' : draft ? 'Deine Eckdaten – schon mal vorab' : 'Deine Eckdaten'}</h2>
             {#if draft && !editDetails}<p class="hint">Wenn du sie jetzt schon einträgst, bist du beim verbindlichen Anmelden sofort dabei (sofern ein Platz frei ist).</p>{/if}
-            <DetailsForm {edition} {reg} gameCount={mine.length} onsaved={detailsSaved} />
+            <DetailsForm {edition} {reg} gameCount={mine.length} onsaved={detailsSaved} ongame={reloadGames} />
             {#if editDetails}<button class="lnk" onclick={() => (editDetails = false)}>abbrechen</button>{/if}
           {/if}
           <div class="rows">

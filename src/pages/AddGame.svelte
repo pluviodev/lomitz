@@ -8,7 +8,13 @@
   import type { PoolGame } from '../lib/core/games.ts';
   import { findInCollection, type CollectionItem } from '../lib/core/collection.ts';
 
-  let { link }: { link: string | null } = $props();
+  // embedded: als Fenster über dem Eckdaten-Formular, ondone statt Seitenwechsel (Eingaben bleiben stehen)
+  let { link, embedded = false, ondone }: { link: string | null; embedded?: boolean; ondone?: () => void } = $props();
+
+  function done() {
+    if (ondone) ondone();
+    else location.hash = '#/';
+  }
 
   let edition = $state<Edition | null>(null);
   let reg = $state<Registration | null>(null);
@@ -79,7 +85,7 @@
       if (error) { saving = false; notice = 'Speichern hat nicht geklappt.'; return; }
     }
     saving = false;
-    location.hash = '#/';
+    done();
   }
 
   async function pick(h: BggHit) {
@@ -92,7 +98,7 @@
       const { error } = await supabase.from('collection_games').update({ bgg_id: h.bgg_id, free_name: null }).eq('id', link);
       saving = false;
       if (error) { notice = error.code === '23505' ? 'Dieses Spiel hast du schon eingetragen.' : 'Speichern hat nicht geklappt.'; return; }
-      location.hash = '#/';
+      done();
       return;
     }
     await finish(await addToCollection({ bgg_id: h.bgg_id }));
@@ -107,9 +113,13 @@
   }
 </script>
 
-<Nav active="games" />
-<main class="page">
-  <h1 class="h-display">{link ? 'Mit BGG verknüpfen' : 'Spiel mitbringen'}</h1>
+{#if !embedded}<Nav active="games" />{/if}
+<main class:page={!embedded}>
+  {#if embedded}
+    <h2 class="eh">Spiel mitbringen</h2>
+  {:else}
+    <h1 class="h-display">{link ? 'Mit BGG verknüpfen' : 'Spiel mitbringen'}</h1>
+  {/if}
   {#if !ready}
     <p>Lädt …</p>
   {:else if !canBring && !link}
@@ -157,4 +167,5 @@
   .free { display: grid; gap: 10px; max-width: 560px; }
   .input { max-width: 560px; }
   .expl { max-width: 560px; margin: 0 0 10px; }
+  .eh { margin: 0 0 8px; font-size: 22px; }
 </style>

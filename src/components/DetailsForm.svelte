@@ -3,10 +3,17 @@
   import { callFunction, loadChoices, loadDuties, type Edition, type Registration } from '../lib/data';
   import { stayDays, validateDetails, type Duty } from '../lib/core/commitment.ts';
   import { daysOf, formatDayLabel } from '../lib/core/dates.ts';
+  import AddGame from '../pages/AddGame.svelte';
 
-  let { edition, reg, gameCount, onsaved }: {
-    edition: Edition; reg: Registration; gameCount: number; onsaved: () => void;
+  let { edition, reg, gameCount, onsaved, ongame }: {
+    edition: Edition; reg: Registration; gameCount: number; onsaved: () => void; ongame: () => void;
   } = $props();
+  let adding = $state(false);
+
+  function gameAdded() {
+    adding = false;
+    ongame();
+  }
 
   const NOTHING = '';
   const ERR: Record<string, string> = {
@@ -99,13 +106,22 @@
       {:else}
         <p>Noch keins. Mindestens eins, das du auf jeden Fall mitbringst, gehört dazu.</p>
       {/if}
-      <a class="add" href="#/spiele/neu">+ Spiel eintragen</a>
+      <button type="button" class="add" onclick={() => (adding = true)}>+ Spiel eintragen</button>
       {#if errors.games}<p class="err">{errors.games}</p>{/if}
     </div>
 
     {#if failed}<p class="err" role="alert">{failed}</p>{/if}
     <button class="btn" type="submit" disabled={saving}>{saving ? 'Wird gespeichert …' : 'Eckdaten speichern'}</button>
   </form>
+{/if}
+
+{#if adding}
+  <div class="overlay" role="dialog" aria-modal="true" aria-label="Spiel mitbringen">
+    <div class="sheet">
+      <button type="button" class="close" onclick={() => (adding = false)}>Schließen ✕</button>
+      <AddGame link={null} embedded ondone={gameAdded} />
+    </div>
+  </div>
 {/if}
 
 <style>
@@ -116,5 +132,8 @@
   .sub { margin: 0; font-size: 13px; opacity: .75; }
   .dname { font-weight: 700; font-size: 14px; }
   .games p { margin: 0 0 8px; font-size: 14px; }
-  .add { display: block; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(23, 53, 42, .55); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
+  .sheet { background: #fff; width: 100%; max-width: 600px; padding: 18px 16px 24px; border-radius: 6px; margin-top: 4vh; }
+  .close { display: block; margin: 0 0 8px auto; background: none; border: 0; font: inherit; font-weight: 800; font-size: 14px; padding: 8px 4px; cursor: pointer; }
+  .add { display: block; width: 100%; background: transparent; color: var(--ink); cursor: pointer; font: inherit; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
 </style>
