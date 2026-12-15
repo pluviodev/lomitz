@@ -113,7 +113,7 @@ describe('verbindliche Anmeldung', () => {
   });
   it('Eckdaten schon vorab speicherbar, Status bleibt vorangemeldet', async () => {
     await addGame('f', 'TEST Spiel F');
-    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId) }, tokens.f);
+    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId), ride_mode: 'self' }, tokens.f);
     expect(r.body).toEqual({ ok: true, confirmed_now: false, mail: 'none' });
     expect((await reg('f')).status).toBe('registered');
   });
@@ -140,13 +140,13 @@ describe('verbindliche Anmeldung', () => {
     expect(b.error?.code).toBe('42501');
   });
   it('Eckdaten ohne Spiel → no_game, ohne Wahl für jeden Tag → missing_day', async () => {
-    const body = { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId) };
+    const body = { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId), ride_mode: 'self' };
     expect((await fn('admission', body, tokens.c)).body).toEqual({ error: 'no_game' });
     await addGame('c', 'TEST Spiel C');
     expect((await fn('admission', { ...body, choices: { [ed.starts_on]: dutyId } }, tokens.c)).body).toEqual({ error: 'missing_day' });
   });
   it('vollständige Eckdaten → dabei, Zusage-Mail mit Kontodaten', async () => {
-    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId) }, tokens.c);
+    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId), ride_mode: 'self' }, tokens.c);
     expect(r.body).toEqual({ ok: true, confirmed_now: true, mail: 'skipped' });
     const after = await reg('c');
     expect(after).toMatchObject({ status: 'confirmed', arrival_day: ed.starts_on, departure_day: ed.ends_on, reserved_until: null });
@@ -159,7 +159,7 @@ describe('verbindliche Anmeldung', () => {
     expect(await kinds('f')).toEqual(['confirmed', 'registered']);
   });
   it('Eckdaten ändern geht weiter, ohne neue Mail', async () => {
-    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId) }, tokens.c);
+    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId), ride_mode: 'self' }, tokens.c);
     expect(r.body).toEqual({ ok: true, confirmed_now: false, mail: 'none' });
   });
   it('reserviert ohne Eckdaten', async () => {

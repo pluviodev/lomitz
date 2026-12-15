@@ -26,6 +26,9 @@ export type Registration = RegCore & {
   arrival_day: string | null;
   departure_day: string | null;
   details_done_at: string | null;
+  ride_mode: 'car' | 'seek' | 'self' | null;
+  ride_from: string;
+  ride_seats: number | null;
 };
 
 export async function activeEdition(): Promise<Edition> {
@@ -126,4 +129,32 @@ export async function loadChoices(registrationIds: string[]): Promise<{ registra
   if (!registrationIds.length) return [];
   const { data } = await supabase.from('duty_choices').select('registration_id, day, duty_id').in('registration_id', registrationIds);
   return (data ?? []) as { registration_id: string; day: string; duty_id: string | null }[];
+}
+
+/** Eigener Status in der aktiven Ausgabe (für Menü: Forum/Mitfahren nur für „Dabei“). Einmal je Sitzung geladen. */
+let statusCache: Promise<string | null> | null = null;
+export function myStatus(): Promise<string | null> {
+  statusCache ??= (async () => {
+    try {
+      const ed = await activeEdition();
+      return (await myRegistration(ed.id))?.status ?? null;
+    } catch {
+      return null;
+    }
+  })();
+  return statusCache;
+}
+export function resetMyStatus(): void {
+  statusCache = null;
+}
+
+export type RideRequest = {
+  id: string; status: 'open' | 'accepted' | 'declined' | 'withdrawn'; created_at: string; from_reg: string; to_reg: string;
+  outgoing: boolean; other_name: string; other_mode: 'car' | 'seek'; other_from: string;
+};
+
+export async function openIncomingRides(): Promise<number> {
+  const { count } = await supabase.from('my_ride_requests').select('id', { count: 'exact', head: true })
+    .eq('status', 'open').eq('outgoing', false);
+  return count ?? 0;
 }

@@ -10,6 +10,9 @@ export type Route =
   | { name: 'faq' }
   | { name: 'admin-faq' }
   | { name: 'news' }
+  | { name: 'forum' }
+  | { name: 'forum-topic'; id: string }
+  | { name: 'rides' }
   | { name: 'orga-list' }
   | { name: 'admin-broadcast' }
   | { name: 'admin-settings' }
@@ -29,6 +32,8 @@ const FIXED: Record<string, Route> = {
   '/faq': { name: 'faq' },
   '/admin/faq': { name: 'admin-faq' },
   '/neuigkeiten': { name: 'news' },
+  '/forum': { name: 'forum' },
+  '/mitfahren': { name: 'rides' },
   '/orga/teilnehmer': { name: 'orga-list' },
   '/admin/rundmail': { name: 'admin-broadcast' },
   '/admin/einstellungen': { name: 'admin-settings' },
@@ -43,6 +48,8 @@ export function parseRoute(hash: string): Route {
   if (path === '' || path === '/') return { name: 'home' };
   const inv = path.match(/^\/einladung\/([A-Za-z0-9]{6,64})$/);
   if (inv) return { name: 'invite', code: inv[1] };
+  const topic = path.match(/^\/forum\/([0-9a-f-]{36})$/);
+  if (topic) return { name: 'forum-topic', id: topic[1] };
   const link = path.match(/^\/spiele\/verknuepfen\/([0-9a-f-]{36})$/);
   if (link) return { name: 'add-game', link: link[1] };
   return FIXED[path] ?? { name: 'notfound', path };

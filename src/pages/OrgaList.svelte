@@ -5,7 +5,7 @@
   import { activeEdition, loadChoices, loadDuties, loadPool, type Edition } from '../lib/data';
   import { gameTitle } from '../lib/core/games.ts';
   import { buildQuestions } from '../lib/core/form.ts';
-  import { answerText, dayText, exportTable, filterRows, rowAmount, toCsv, type ListFilter, type OrgaRow } from '../lib/core/participants.ts';
+  import { answerText, dayText, rideText, exportTable, filterRows, rowAmount, toCsv, type ListFilter, type OrgaRow } from '../lib/core/participants.ts';
   import { formatEuro } from '../lib/core/money.ts';
   import { STATUS_ADMIN } from '../lib/core/types.ts';
 
@@ -87,6 +87,7 @@
         <div class="answers">
           <div class="row"><span>Mail</span><b>{r.profiles.email}</b></div>
           {#if r.arrival_day}<div class="row"><span>Anreise – Abreise</span><b>{dayText(r.arrival_day)} – {dayText(r.departure_day)}</b></div>{/if}
+          {#if r.ride_mode}<div class="row"><span>Mitfahrt</span><b>{rideText(r)}</b></div>{/if}
           {#if r.duties_text}<div class="row"><span>Dienste</span><b>{r.duties_text}</b></div>{/if}
           {#if r.games_text}<div class="row"><span>Spiele</span><b>{r.games_text}</b></div>{/if}
           {#if r.leftover_choice}<div class="row"><span>Restgeld</span><b>{r.leftover_choice === 'refund' ? 'zurück' : 'spenden'}</b></div>{/if}

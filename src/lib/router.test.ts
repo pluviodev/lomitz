@@ -47,6 +47,11 @@ describe('M4-Routen', () => {
 describe('Sammlung', () => {
   it('/sammlung (abgeschafft) → Startseite', () => expect(parseRoute('#/sammlung')).toEqual({ name: 'home' }));
   it('/admin/dienste', () => expect(parseRoute('#/admin/dienste')).toEqual({ name: 'admin-duties' }));
+  it('/forum, /forum/<id>, /mitfahren', () => {
+    expect(parseRoute('#/forum')).toEqual({ name: 'forum' });
+    expect(parseRoute('#/forum/0b4c1d2e-1111-2222-3333-444455556666')).toEqual({ name: 'forum-topic', id: '0b4c1d2e-1111-2222-3333-444455556666' });
+    expect(parseRoute('#/mitfahren')).toEqual({ name: 'rides' });
+  });
 });
 
 describe('FAQ & Haus', () => {

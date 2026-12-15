@@ -37,7 +37,16 @@ describe('validateDetails', () => {
   const ok: DetailsInput = {
     arrival: '2027-03-11', departure: '2027-03-14',
     choices: { '2027-03-11': null, '2027-03-12': 'koch', '2027-03-13': null, '2027-03-14': null },
+    ride_mode: 'self', ride_from: '', ride_seats: null,
   };
+  it('Mitfahrt ist Pflicht; Auto braucht Ort und Plätze, Suche braucht Ort', () => {
+    expect(validateDetails({ ...ok, ride_mode: null }, days, 1).ride).toBeTruthy();
+    expect(validateDetails({ ...ok, ride_mode: 'car', ride_from: 'Hamburg', ride_seats: null }, days, 1).ride).toBeTruthy();
+    expect(validateDetails({ ...ok, ride_mode: 'car', ride_from: ' ', ride_seats: 2 }, days, 1).ride).toBeTruthy();
+    expect(validateDetails({ ...ok, ride_mode: 'car', ride_from: 'Hamburg', ride_seats: 2 }, days, 1)).toEqual({});
+    expect(validateDetails({ ...ok, ride_mode: 'seek', ride_from: '' }, days, 1).ride).toBeTruthy();
+    expect(validateDetails({ ...ok, ride_mode: 'seek', ride_from: 'Berlin' }, days, 1)).toEqual({});
+  });
   it('vollständig → keine Fehler', () => {
     expect(validateDetails(ok, days, 1)).toEqual({});
   });

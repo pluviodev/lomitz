@@ -15,6 +15,9 @@
   import FaqHouse from './pages/FaqHouse.svelte';
   import AdminSections from './pages/AdminSections.svelte';
   import News from './pages/News.svelte';
+  import Forum from './pages/Forum.svelte';
+  import ForumTopic from './pages/ForumTopic.svelte';
+  import Rides from './pages/Rides.svelte';
   import OrgaList from './pages/OrgaList.svelte';
   import AdminSettings from './pages/AdminSettings.svelte';
   import AdminSchedule from './pages/AdminSchedule.svelte';
@@ -51,6 +54,12 @@
   <FaqHouse />
 {:else if route.name === 'news'}
   <News />
+{:else if route.name === 'forum'}
+  <Forum />
+{:else if route.name === 'forum-topic'}
+  {#key route.id}<ForumTopic id={route.id} />{/key}
+{:else if route.name === 'rides'}
+  <Rides />
 {:else if route.name === 'details'}
   <MyDetails />
 {:else if route.name === 'orga-list' && isOrga}

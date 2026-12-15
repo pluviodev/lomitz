@@ -6,7 +6,7 @@
   import DetailsForm from '../components/DetailsForm.svelte';
   import { auth } from '../lib/session.svelte';
   import { supabase } from '../lib/supabase';
-  import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, type Edition, type Registration } from '../lib/data';
+  import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, openIncomingRides, resetMyStatus, type Edition, type Registration } from '../lib/data';
   import { openingOf } from '../lib/core/commitment.ts';
   import { formatDayLabel } from '../lib/core/dates.ts';
   import { formatDateRange, formatDateTime } from '../lib/core/dates.ts';
@@ -32,6 +32,7 @@
   let commitMsg = $state<string | null>(null);
   let editDetails = $state(false);
   let dutyText = $state<{ day: string; text: string }[]>([]);
+  let rideOpen = $state(0);
 
   $effect(() => {
     const t = setInterval(() => (now = new Date()), 30_000);
@@ -44,6 +45,8 @@
     try {
       edition = await activeEdition();
       reg = await myRegistration(edition.id);
+      resetMyStatus();
+      rideOpen = reg?.status === 'confirmed' ? await openIncomingRides().catch(() => 0) : 0;
       if (reg) {
         opensAt = await myOpening(reg.id);
         const [duties, choices] = await Promise.all([loadDuties(edition.id), loadChoices([reg.id])]);
@@ -157,6 +160,7 @@
           {#if reg.status === 'reserved' && reg.reserved_until}
             <p class="hint"><b>Dein Platz ist bis {formatDateTime(reg.reserved_until)} Uhr reserviert.</b> Trag bis dahin deine Eckdaten ein – sonst verfällt er und geht an die nächste Person auf der Warteliste.</p>
           {/if}
+          {#if rideOpen}<p class="notice"><a href="#/mitfahren">Du hast {rideOpen} offene Mitfahr-{rideOpen === 1 ? 'Anfrage' : 'Anfragen'} →</a></p>{/if}
           {#if reg.status === 'waitlist'}<p class="hint">Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.</p>{/if}
           {#if reg.status === 'expired'}<p class="hint">Deine Eckdaten kamen nicht rechtzeitig, der Platz ist weitergegangen. Wenn du trotzdem mitkommen möchtest, melde dich bei der Orga.</p>{/if}
           {#if needsDetails || editDetails}
@@ -174,6 +178,9 @@
             {#if reg.details_done_at && reg.arrival_day && reg.departure_day && !editDetails}
               <div class="row"><span>Anreise</span><b>{formatDayLabel(reg.arrival_day)}</b></div>
               <div class="row"><span>Abreise</span><b>{formatDayLabel(reg.departure_day)}</b></div>
+              {#if reg.ride_mode}
+                <div class="row"><span>Anreise mit</span><b>{reg.ride_mode === 'car' ? `Auto ab ${reg.ride_from}, ${reg.ride_seats} Plätze` : reg.ride_mode === 'seek' ? `sucht Mitfahrt ab ${reg.ride_from}` : 'kommt selbst hin'}</b></div>
+              {/if}
               {#each dutyText as t (t.day)}
                 <div class="row"><span>Dienst {formatDayLabel(t.day).split(',')[0]}</span><b>{t.text}</b></div>
               {/each}

@@ -1,17 +1,30 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { auth, signOut } from '../lib/session.svelte';
+  import { myStatus, openIncomingRides } from '../lib/data';
   import Logo from './Logo.svelte';
   let { active }: { active: string } = $props();
 
   const role = $derived(auth.profile?.role ?? 'participant');
-  const items = [
+  // Forum und Mitfahren nur für „Dabei“ (und Orga); offene Mitfahr-Anfragen als Zahl
+  let dabei = $state(false);
+  let rideCount = $state(0);
+  onMount(async () => {
+    dabei = (await myStatus()) === 'confirmed';
+    if (dabei) rideCount = await openIncomingRides().catch(() => 0);
+  });
+  const items = $derived([
     { id: 'home', href: '#/', label: 'Mein Lomitz' },
     { id: 'games', href: '#/spiele', label: 'Spiele' },
+    ...(dabei || role !== 'participant' ? [
+      { id: 'forum', href: '#/forum', label: 'Forum' },
+      { id: 'rides', href: '#/mitfahren', label: rideCount ? `Mitfahren (${rideCount})` : 'Mitfahren' },
+    ] : []),
     { id: 'info', href: '#/info', label: 'Info' },
     { id: 'faq', href: '#/faq', label: 'FAQ & Haus' },
     { id: 'news', href: '#/neuigkeiten', label: 'Neuigkeiten' },
     { id: 'details', href: '#/angaben', label: 'Meine Angaben' },
-  ];
+  ]);
   const orga = $derived([
     ...(role !== 'participant' ? [{ id: 'orga-list', href: '#/orga/teilnehmer', label: 'Teilnehmerliste' }] : []),
     ...(role === 'admin'

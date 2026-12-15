@@ -20,6 +20,9 @@ export interface OrgaRow extends RegCore {
   departure_day?: string | null;
   /** von der Seite ergänzt: „Fr: Kochen, Sa: nichts“ und mitgebrachte Spiele */
   duties_text?: string;
+  ride_mode?: 'car' | 'seek' | 'self' | null;
+  ride_from?: string;
+  ride_seats?: number | null;
   games_text?: string;
 }
 
@@ -52,15 +55,22 @@ const LEFTOVER = { refund: 'zurück', donate: 'spenden' } as const;
 
 const group = (r: OrgaRow) => (r.is_orga ? 'Orga' : r.is_returning ? 'Stammgast' : '');
 
+/** „Auto ab Hamburg (3 Plätze)“ / „sucht ab Berlin“ / „selbst“ */
+export function rideText(r: Pick<OrgaRow, 'ride_mode' | 'ride_from' | 'ride_seats'>): string {
+  if (r.ride_mode === 'car') return `Auto ab ${r.ride_from} (${r.ride_seats ?? 0} Plätze)`;
+  if (r.ride_mode === 'seek') return `sucht ab ${r.ride_from}`;
+  return r.ride_mode === 'self' ? 'selbst' : '';
+}
+
 export function exportTable(
   rows: OrgaRow[], qs: Question[], e: Pick<EditionCore, 'price_regular' | 'price_reduced'>,
 ): string[][] {
   return [
-    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld', 'Anreise', 'Abreise', 'Dienste', 'Spiele', ...qs.map((q) => q.label)],
+    ['Name', 'Mail', 'Status', 'Gruppe', 'Betrag', 'Bezahlt', 'Restgeld', 'Anreise', 'Abreise', 'Mitfahrt', 'Dienste', 'Spiele', ...qs.map((q) => q.label)],
     ...rows.map((r) => [
       r.profiles.name, r.profiles.email, STATUS_ADMIN[r.status], group(r),
       String(rowAmount(r, e)).replace('.', ','), r.paid ? 'ja' : 'nein', r.leftover_choice ? LEFTOVER[r.leftover_choice] : '',
-      dayText(r.arrival_day), dayText(r.departure_day), r.duties_text ?? '', r.games_text ?? '',
+      dayText(r.arrival_day), dayText(r.departure_day), rideText(r), r.duties_text ?? '', r.games_text ?? '',
       ...qs.map((q) => answerText(q, r.answers[q.key])),
     ]),
   ];

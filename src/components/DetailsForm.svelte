@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { callFunction, loadChoices, loadDuties, type Edition, type Registration } from '../lib/data';
-  import { stayDays, validateDetails, type Duty } from '../lib/core/commitment.ts';
+  import { RIDE_LABEL, stayDays, validateDetails, type Duty, type RideMode } from '../lib/core/commitment.ts';
   import { daysOf, formatDayLabel } from '../lib/core/dates.ts';
   import AddGame from '../pages/AddGame.svelte';
 
@@ -19,13 +19,19 @@
   const ERR: Record<string, string> = {
     expired: 'Deine Frist ist leider abgelaufen.',
     no_game: 'Trag mindestens ein Spiel ein, das du auf jeden Fall mitbringst.',
+    bad_ride: 'Bitte die Angaben zur Mitfahrt prüfen.',
+    ride_taken: 'Du hast schon zugesagte Mitfahrten – erst dort absagen (Seite „Mitfahren“), dann hier ändern.',
   };
+  const RIDES: RideMode[] = ['car', 'seek', 'self'];
 
   const days = $derived(daysOf(edition.starts_on, edition.ends_on));
   let duties = $state<Duty[]>([]);
   let arrival = $state('');
   let departure = $state('');
   let picks = $state<Record<string, string | undefined>>({});
+  let rideMode = $state<RideMode | null>(null);
+  let rideFrom = $state('');
+  let rideSeats = $state('');
   let errors = $state<Record<string, string>>({});
   let failed = $state<string | null>(null);
   let saving = $state(false);
@@ -37,6 +43,9 @@
     picks = Object.fromEntries(own.map((c) => [c.day, c.duty_id ?? NOTHING]));
     arrival = reg.arrival_day ?? '';
     departure = reg.departure_day ?? '';
+    rideMode = reg.ride_mode;
+    rideFrom = reg.ride_from ?? '';
+    rideSeats = reg.ride_seats === null ? '' : String(reg.ride_seats);
     ready = true;
   });
 
@@ -47,11 +56,13 @@
     failed = null;
     const choices: Record<string, string | null | undefined> = {};
     for (const d of here) choices[d] = picks[d] === undefined ? undefined : picks[d] || null;
-    errors = validateDetails({ arrival, departure, choices }, days, gameCount);
+    const seats = rideSeats.trim() === '' ? null : Math.floor(Number(rideSeats));
+    const ride = { ride_mode: rideMode, ride_from: rideFrom, ride_seats: Number.isNaN(seats) ? null : seats };
+    errors = validateDetails({ arrival, departure, choices, ...ride }, days, gameCount);
     if (Object.keys(errors).length) return;
     saving = true;
     try {
-      const r = await callFunction<{ ok?: boolean; error?: string }>('admission', { action: 'details', arrival, departure, choices });
+      const r = await callFunction<{ ok?: boolean; error?: string }>('admission', { action: 'details', arrival, departure, choices, ...ride });
       if (r.ok) { onsaved(); return; }
       failed = ERR[r.error ?? ''] ?? 'Speichern hat nicht geklappt.';
     } catch {
@@ -99,6 +110,29 @@
       {/each}
     {/if}
 
+    <fieldset class="ride">
+      <legend class="label">Wie kommst du hin?</legend>
+      {#each RIDES as m (m)}
+        <label class="opt"><input type="radio" bind:group={rideMode} value={m} /> {RIDE_LABEL[m]}</label>
+      {/each}
+      {#if rideMode === 'car' || rideMode === 'seek'}
+        <div class="two">
+          <div>
+            <label class="label" for="rfrom">{rideMode === 'car' ? 'Abfahrt in' : 'Mitfahrt ab'}</label>
+            <input id="rfrom" class="input" placeholder="z. B. Hamburg" maxlength="80" bind:value={rideFrom} />
+          </div>
+          {#if rideMode === 'car'}
+            <div>
+              <label class="label" for="rseats">Freie Plätze</label>
+              <input id="rseats" class="input" inputmode="numeric" placeholder="z. B. 3" bind:value={rideSeats} />
+            </div>
+          {/if}
+        </div>
+        <p class="sub">Absprachen laufen über die Seite „Mitfahren“, sobald du dabei bist.</p>
+      {/if}
+      {#if errors.ride}<p class="err">{errors.ride}</p>{/if}
+    </fieldset>
+
     <div class="games">
       <span class="label">Spiele, die du mitbringst</span>
       {#if gameCount}
@@ -131,6 +165,9 @@
   .day { display: grid; gap: 4px; }
   .sub { margin: 0; font-size: 13px; opacity: .75; }
   .dname { font-weight: 700; font-size: 14px; }
+  .ride { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .opt { display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 15px; min-height: 32px; }
+  .opt input { width: 20px; height: 20px; accent-color: var(--ink); }
   .games p { margin: 0 0 8px; font-size: 14px; }
   .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(23, 53, 42, .55); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
   .sheet { background: #fff; width: 100%; max-width: 600px; padding: 18px 16px 24px; border-radius: 6px; margin-top: 4vh; }

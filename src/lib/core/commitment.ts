@@ -29,7 +29,18 @@ export interface DetailsInput {
   departure: string;
   /** Tag → Dienst-ID, null = nichts, fehlt = noch nicht gewählt */
   choices: Record<string, string | null | undefined>;
+  /** Mitfahrt: Auto (nimmt Leute mit), sucht Mitfahrt, kommt selbst */
+  ride_mode: RideMode | null;
+  ride_from: string;
+  ride_seats: number | null;
 }
+
+export type RideMode = 'car' | 'seek' | 'self';
+export const RIDE_LABEL: Record<RideMode, string> = {
+  car: 'Ich fahre mit dem Auto und nehme Leute mit',
+  seek: 'Ich suche eine Mitfahrgelegenheit',
+  self: 'Ich komme selbst hin',
+};
 
 export function validateDetails(input: DetailsInput, days: string[], gameCount: number): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -42,6 +53,9 @@ export function validateDetails(input: DetailsInput, days: string[], gameCount: 
       if (c === undefined) errors[`day:${d}`] = 'Bitte wähle einen Dienst oder „nichts“';
     }
   }
+  if (!input.ride_mode) errors.ride = 'Wie kommst du hin?';
+  else if (input.ride_mode !== 'self' && !input.ride_from.trim()) errors.ride = 'Von wo aus?';
+  else if (input.ride_mode === 'car' && (input.ride_seats === null || input.ride_seats < 0 || input.ride_seats > 8)) errors.ride = 'Wie viele Plätze hast du frei (0–8)?';
   if (gameCount < 1) errors.games = 'Trag mindestens ein Spiel ein, das du auf jeden Fall mitbringst';
   return errors;
 }

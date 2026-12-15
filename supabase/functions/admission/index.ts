@@ -7,7 +7,7 @@ import type { EditionCore, MailKind } from '../../../src/lib/core/types.ts';
 
 // Verbindliche Anmeldung (M6): „Ich bin wirklich dabei“, Eckdaten, Takt (Cron alle 5 Min).
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
-const RPC_ERRORS = ['not_open', 'not_registered', 'not_allowed', 'expired', 'bad_days', 'no_game', 'missing_day', 'bad_duty', 'no_edition'];
+const RPC_ERRORS = ['not_open', 'not_registered', 'not_allowed', 'expired', 'bad_days', 'no_game', 'missing_day', 'bad_duty', 'bad_ride', 'ride_taken', 'no_edition'];
 
 async function mailTo(registrationId: string, kind: MailKind): Promise<SendResult> {
   const { data: r } = await service.from('registrations')
@@ -73,6 +73,9 @@ serve(async (req) => {
     }
     const { data, error } = await service.rpc('save_details', {
       p_profile: me.id, p_arrival: body.arrival ?? null, p_departure: body.departure ?? null, p_choices: choices,
+      p_ride_mode: typeof body.ride_mode === 'string' ? body.ride_mode : null,
+      p_ride_from: typeof body.ride_from === 'string' ? body.ride_from : '',
+      p_ride_seats: Number.isInteger(body.ride_seats) ? body.ride_seats : null,
     });
     if (error) return rpcError(error.message);
     let mail: SendResult | 'none' = 'none';
