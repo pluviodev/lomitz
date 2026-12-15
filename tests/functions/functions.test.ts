@@ -92,7 +92,7 @@ describe('register', () => {
     expect(r.body).toEqual({ status: 'invalid' });
     expect(await profileId(mail('b'))).toBeNull();
   });
-  it('Orga-Link: läuft wie alle (vorangemeldet), nur als Orga markiert', async () => {
+  it('Orga-Link: läuft wie alle (vorangemeldet), als Orga markiert, Rolle Orga-Helfer', async () => {
     const orgaCode = `fnorga${stamp}`;
     const { data: inv } = await service.from('invites')
       .insert({ edition_id: editionId, code: orgaCode, label: 'TEST ORGA', kind: 'orga' }).select('id').single();
@@ -102,6 +102,8 @@ describe('register', () => {
       const id = (await profileId(mail('b')))!;
       const { data: reg } = await service.from('registrations').select('is_orga, is_returning, status').eq('profile_id', id).single();
       expect(reg).toEqual({ is_orga: true, is_returning: false, status: 'registered' });
+      const { data: prof } = await service.from('profiles').select('role').eq('id', id).single();
+      expect(prof!.role).toBe('helper');
       const { data: log } = await service.from('mail_log').select('kind').eq('to_profile_id', id);
       expect(log!.map((l) => l.kind)).toEqual(['registered']);
     } finally {

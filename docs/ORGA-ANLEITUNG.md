@@ -42,7 +42,7 @@ Bearbeiten, mit ↑ ↓ sortieren, löschen. Wandert bei „Neue Ausgabe“ mit 
 ## 2. Einladen
 
 **Einladungen:** Für jede Gruppe einen Link anlegen:
-- **Orga-Team:** läuft genau wie die anderen Links (Vorab → verbindlich → Eckdaten), die Leute werden nur als Orga markiert (Rundmail-Gruppe „Orga“).
+- **Orga-Team:** läuft genau wie die anderen Links (Vorab → verbindlich → Eckdaten), wer darüber kommt, wird als Orga markiert (Rundmail-Gruppe „Orga“) und bekommt automatisch die Rolle **Orga-Helfer** (Admins bleiben Admin).
 - **Stammgast / Normal:** Anmeldung über den Link ist erst eine **Vorab-Anmeldung** (Account + Portal, unverbindlich) – so seht ihr früh, mit wie vielen ihr rechnen könnt.
 - **Verbindliche Anmeldung öffnet am:** Datum und Uhrzeit, ab der alle von diesem Link im Portal „Ich bin wirklich dabei“ tippen können. Jederzeit unter „ändern“ anpassbar. Stammgäste bekommen so z. B. einfach einen früheren Termin.
 - **Max. Anmeldungen:** leer = unbegrenzt.

@@ -71,6 +71,11 @@ serve(async (req) => {
   const loginLink = linkErr || !link?.properties?.hashed_token
     ? SITE_URL
     : `${SITE_URL}?token_hash=${link.properties.hashed_token}&type=magiclink`;
+  // Orga-Team-Link macht zum Orga-Helfer (Admins bleiben Admin).
+  if (found.inv.kind === 'orga') {
+    await service.from('profiles').update({ role: 'helper' }).eq('id', prof.id).eq('role', 'participant');
+  }
+
   // Alle Links (auch Orga-Team) sind erst eine Vorab-Anmeldung.
   const mail = buildMail('registered', ed.mail_templates, mailVars(ed, {
     name: prof.name || name, amount: amountFor(category, ed), loginLink, portalLink: SITE_URL,
