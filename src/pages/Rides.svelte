@@ -168,6 +168,10 @@
           {:else}
             <button class="btn btn-o small" onclick={() => (asking = e.reg_id)}>Mitfahrt anfragen</button>
           {/if}
+        {:else if !e.mine && dabei && reg?.ride_mode === 'seek' && !requestWith(e.reg_id) && (e.seats_free ?? 0) <= 0}
+          <p class="meta">Keine Plätze frei, Anfragen gehen erst wieder, wenn {e.name} Plätze freigibt.</p>
+        {:else if !e.mine && dabei && reg?.ride_mode !== 'seek' && !requestWith(e.reg_id)}
+          <p class="meta">Anfragen kannst du stellen, wenn du in deinen Eckdaten „Ich suche eine Mitfahrgelegenheit“ wählst.</p>
         {/if}
       </div>
     {:else}
@@ -188,6 +192,8 @@
           {:else}
             <button class="btn btn-o small" onclick={() => (asking = e.reg_id)}>Mitnehmen anbieten</button>
           {/if}
+        {:else if !e.mine && dabei && reg?.ride_mode !== 'car' && !requestWith(e.reg_id)}
+          <p class="meta">Mitnehmen anbieten kannst du, wenn du in deinen Eckdaten „Ich fahre mit dem Auto“ wählst.</p>
         {/if}
       </div>
     {:else}
