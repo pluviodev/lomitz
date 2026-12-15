@@ -21,7 +21,12 @@
           { id: 'admin-broadcast', href: '#/admin/rundmail', label: 'Rundmail' },
           { id: 'admin-settings', href: '#/admin/einstellungen', label: 'Einstellungen' },
         ]
-      : []),
+      : role === 'helper'
+        ? [
+            { id: 'admin-broadcast', href: '#/admin/rundmail', label: 'Rundmail' },
+            { id: 'admin-settings', href: '#/admin/dienste', label: 'Einstellungen' },
+          ]
+        : []),
   ]);
   const name = $derived(auth.profile?.name ?? '');
 </script>

@@ -23,6 +23,7 @@
   import AdminBroadcast from './pages/AdminBroadcast.svelte';
 
   let route = $state<Route>(parseRoute(location.hash));
+  const isOrga = $derived(auth.profile?.role === 'helper' || auth.profile?.role === 'admin');
 
   onMount(() => {
     initAuth().then(() => (route = parseRoute(location.hash)));
@@ -52,19 +53,19 @@
   <News />
 {:else if route.name === 'details'}
   <MyDetails />
-{:else if route.name === 'orga-list' && (auth.profile?.role === 'helper' || auth.profile?.role === 'admin')}
+{:else if route.name === 'orga-list' && isOrga}
   <OrgaList />
 {:else if route.name === 'admin-settings' && auth.profile?.role === 'admin'}
   <AdminSettings />
-{:else if route.name === 'admin-schedule' && auth.profile?.role === 'admin'}
+{:else if route.name === 'admin-schedule' && isOrga}
   <AdminSchedule />
-{:else if route.name === 'admin-duties' && auth.profile?.role === 'admin'}
+{:else if route.name === 'admin-duties' && isOrga}
   <AdminDuties />
-{:else if route.name === 'admin-faq' && auth.profile?.role === 'admin'}
+{:else if route.name === 'admin-faq' && isOrga}
   <AdminSections />
 {:else if route.name === 'admin-roles' && auth.profile?.role === 'admin'}
   <AdminRoles />
-{:else if route.name === 'admin-broadcast' && auth.profile?.role === 'admin'}
+{:else if route.name === 'admin-broadcast' && isOrga}
   <AdminBroadcast />
 {:else if route.name === 'admin-invites' && auth.profile?.role === 'admin'}
   <AdminInvites />

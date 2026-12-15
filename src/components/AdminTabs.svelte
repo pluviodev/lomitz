@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { auth } from '../lib/session.svelte';
   let { active }: { active: 'settings' | 'duties' | 'schedule' | 'faq' | 'roles' } = $props();
   const tabs = [
     { id: 'settings', href: '#/admin/einstellungen', label: 'Einstellungen' },
@@ -7,10 +8,12 @@
     { id: 'faq', href: '#/admin/faq', label: 'FAQ & Haus' },
     { id: 'roles', href: '#/admin/rollen', label: 'Rollen' },
   ] as const;
+  // Orga-Helfer: nur Dienste, Ablaufplan, FAQ & Haus
+  const shown = $derived(auth.profile?.role === 'admin' ? tabs : tabs.filter((t) => t.id !== 'settings' && t.id !== 'roles'));
 </script>
 
 <div class="tabs">
-  {#each tabs as t}<a class:on={active === t.id} href={t.href}>{t.label}</a>{/each}
+  {#each shown as t}<a class:on={active === t.id} href={t.href}>{t.label}</a>{/each}
 </div>
 
 <style>

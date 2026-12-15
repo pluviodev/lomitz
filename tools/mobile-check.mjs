@@ -30,7 +30,7 @@ const PAGES = [
   ['anon', '/'], ['anon', '/einladung/gibtsnichtgibtsnicht'],
   ['participant', '/'], ['participant', '/spiele'], ['participant', '/spiele/neu'],
   ['participant', '/info'], ['participant', '/faq'], ['participant', '/neuigkeiten'], ['participant', '/angaben'],
-  ['helper', '/orga/teilnehmer'], ['helper', '/neuigkeiten'],
+  ['helper', '/orga/teilnehmer'], ['helper', '/neuigkeiten'], ['helper', '/admin/rundmail'], ['helper', '/admin/dienste'], ['helper', '/admin/ablauf'], ['helper', '/admin/faq'],
   ['admin', '/admin/zusagen'], ['admin', '/admin/einladungen'], ['admin', '/admin/rundmail'],
   ['admin', '/admin/einstellungen'], ['admin', '/admin/ablauf'], ['admin', '/admin/dienste'], ['admin', '/admin/faq'], ['admin', '/admin/rollen'],
 ].filter(([, p]) => p.includes(only));

@@ -4,6 +4,7 @@
 **Einloggen:** Mail-Adresse eintragen → „Login-Link schicken“ → Link in der Mail antippen. Wer mag, legt unter „Meine Angaben“ zusätzlich ein Passwort fest.
 
 Als **Admin** siehst du oben zusätzlich: Teilnehmerliste, Zusagen, Einladungen, Rundmail, Einstellungen.
+Als **Orga-Helfer** siehst du: Teilnehmerliste (mit Bezahlt-Haken und CSV), Rundmail und Einstellungen mit den Reitern Dienste, Ablaufplan, FAQ & Haus. Neuigkeiten schreiben geht auch. Zusagen, Einladungen, allgemeine Einstellungen und Rollen bleiben beim Admin.
 **Orga-Helfer** sehen nur die Teilnehmerliste und dürfen Neuigkeiten schreiben.
 
 Das Portal funktioniert auf dem Handy genauso wie am Rechner.

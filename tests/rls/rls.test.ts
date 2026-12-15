@@ -260,12 +260,12 @@ describe('M4: Einstellungen, Ablauf, Neuigkeiten, Rollen', () => {
     expect(error).toBeNull();
     expect(data).toEqual([{ title: 'RLS-Test neu' }]);
   });
-  it('Ablaufpunkte: nur Admin legt an', async () => {
+  it('Ablaufpunkte: Orga (Helfer + Admin) legt an, Teilnehmer nicht', async () => {
     const row = { edition_id: editionId, day: '2030-01-01', time: '18:00', title: 'Essen', sort: 0 };
     const p = await users.participant.client.from('schedule_items').insert(row);
     expect(p.error?.code).toBe('42501');
-    const h = await users.helper.client.from('schedule_items').insert(row);
-    expect(h.error?.code).toBe('42501');
+    const h = await users.helper.client.from('schedule_items').insert({ ...row, title: 'Helfer' });
+    expect(h.error).toBeNull();
     const a = await users.admin.client.from('schedule_items').insert(row).select('id');
     expect(a.error).toBeNull();
     expect(a.data).toHaveLength(1);
@@ -387,10 +387,17 @@ describe('FAQ & Haus', () => {
   afterAll(async () => {
     for (const id of made) await service.from('editions').delete().eq('id', id);
   });
-  it('nur Admin legt Abschnitte an', async () => {
+  it('Dienste: Orga (Helfer + Admin) pflegt, Teilnehmer nicht', async () => {
+    const row = { edition_id: editionId, name: 'RLS-Dienst', sort: 0 };
+    expect((await users.participant.client.from('duties').insert(row)).error?.code).toBe('42501');
+    const h = await users.helper.client.from('duties').insert(row).select('id');
+    expect(h.error).toBeNull();
+    expect(h.data).toHaveLength(1);
+  });
+  it('Orga (Helfer + Admin) legt Abschnitte an, Teilnehmer nicht', async () => {
     const row = { edition_id: editionId, kind: 'house', title: 'Hausordnung', body_md: 'Nicht rauchen', sort: 0 };
     expect((await users.participant.client.from('info_sections').insert(row)).error?.code).toBe('42501');
-    expect((await users.helper.client.from('info_sections').insert(row)).error?.code).toBe('42501');
+    expect((await users.helper.client.from('info_sections').insert({ ...row, title: 'Helfer' })).error).toBeNull();
     const a = await users.admin.client.from('info_sections').insert(row).select('id');
     expect(a.error).toBeNull();
     expect(a.data).toHaveLength(1);
@@ -405,7 +412,7 @@ describe('FAQ & Haus', () => {
     });
     expect(error).toBeNull();
     made.push(id as string);
-    const { data } = await service.from('info_sections').select('title, kind').eq('edition_id', id);
-    expect(data).toEqual([{ title: 'Hausordnung', kind: 'house' }]);
+    const { data } = await service.from('info_sections').select('title, kind').eq('edition_id', id).order('title');
+    expect(data).toEqual([{ title: 'Hausordnung', kind: 'house' }, { title: 'Helfer', kind: 'house' }]);
   });
 });

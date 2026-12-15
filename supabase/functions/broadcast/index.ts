@@ -8,7 +8,7 @@ import type { EditionCore } from '../../../src/lib/core/types.ts';
 
 serve(async (req) => {
   const me = await caller(req);
-  if (!me || me.role !== 'admin') return json({ error: 'forbidden' }, 403);
+  if (!me || (me.role !== 'admin' && me.role !== 'helper')) return json({ error: 'forbidden' }, 403);
   const b = await req.json().catch(() => ({}));
   const group = b.group as Group;
   const subject = String(b.subject ?? '').trim().slice(0, 200);
