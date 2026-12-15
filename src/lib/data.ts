@@ -120,7 +120,7 @@ export async function myOpening(registrationId: string): Promise<string | null> 
 }
 
 export async function loadDuties(editionId: string): Promise<Duty[]> {
-  const { data, error } = await supabase.from('duties').select('id, name, sort').eq('edition_id', editionId).order('sort');
+  const { data, error } = await supabase.from('duties').select('id, name, sort, days').eq('edition_id', editionId).order('sort');
   if (error) throw error;
   return (data ?? []) as Duty[];
 }

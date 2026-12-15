@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { callFunction, loadChoices, loadDuties, type Edition, type Registration } from '../lib/data';
-  import { RIDE_LABEL, stayDays, validateDetails, type Duty, type RideMode } from '../lib/core/commitment.ts';
+  import { dutiesOn, RIDE_LABEL, stayDays, validateDetails, type Duty, type RideMode } from '../lib/core/commitment.ts';
   import { daysOf, formatDayLabel } from '../lib/core/dates.ts';
   import AddGame from '../pages/AddGame.svelte';
 
@@ -50,12 +50,18 @@
   });
 
   const here = $derived(arrival && departure ? stayDays(days, arrival, departure) : []);
+  // Nur Tage, an denen überhaupt ein Dienst gebraucht wird; die übrigen zählen als „nichts“
+  const dutyDays = $derived(here.filter((d) => dutiesOn(duties, d).length));
+  const offered = (d: string, id: string | undefined) => id === NOTHING || dutiesOn(duties, d).some((x) => x.id === id);
 
   async function save(e: SubmitEvent) {
     e.preventDefault();
     failed = null;
     const choices: Record<string, string | null | undefined> = {};
-    for (const d of here) choices[d] = picks[d] === undefined ? undefined : picks[d] || null;
+    for (const d of here) {
+      const p = picks[d];
+      choices[d] = !dutyDays.includes(d) ? null : p === undefined || !offered(d, p) ? undefined : p || null;
+    }
     const seats = rideSeats.trim() === '' ? null : Math.floor(Number(rideSeats));
     const ride = { ride_mode: rideMode, ride_from: rideFrom, ride_seats: Number.isNaN(seats) ? null : seats };
     errors = validateDetails({ arrival, departure, choices, ...ride }, days, gameCount);
@@ -94,16 +100,16 @@
       </div>
     </div>
 
-    {#if here.length}
+    {#if dutyDays.length}
       <span class="label dl">Wobei hilfst du mit?</span>
       <p class="sub">Erstmal nur eine Angabe – den Dienstplan macht die Orga später.</p>
-      {#each here as d (d)}
+      {#each dutyDays as d (d)}
         <div class="day">
           <label class="dname" for={`d-${d}`}>{formatDayLabel(d)}</label>
           <select id={`d-${d}`} class="input" bind:value={picks[d]}>
             <option value={undefined} disabled>bitte wählen</option>
             <option value={NOTHING}>nichts</option>
-            {#each duties as du (du.id)}<option value={du.id}>{du.name}</option>{/each}
+            {#each dutiesOn(duties, d) as du (du.id)}<option value={du.id}>{du.name}</option>{/each}
           </select>
           {#if errors[`day:${d}`]}<p class="err">{errors[`day:${d}`]}</p>{/if}
         </div>

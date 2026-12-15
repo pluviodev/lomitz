@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdownText, openingOf, openingText, stayDays, validateDetails, type DetailsInput } from './commitment.ts';
+import { countdownText, dutiesOn, openingOf, openingText, stayDays, validateDetails, type DetailsInput } from './commitment.ts';
 
 describe('openingOf', () => {
   const now = new Date('2027-01-10T17:00:00Z');
@@ -30,6 +30,15 @@ describe('countdownText', () => {
     expect(countdownText('2027-01-10T19:14:00Z', now)).toBe('noch 2 Std 14 Min');
     expect(countdownText('2027-01-10T17:05:00Z', now)).toBe('noch 5 Min');
     expect(countdownText('2027-01-10T17:00:20Z', now)).toBe('gleich geht’s los');
+  });
+});
+
+describe('dutiesOn', () => {
+  it('ohne Tage = jeden Tag, sonst nur an den eingetragenen', () => {
+    const all = { id: 'a', name: 'Kochen', sort: 0, days: null };
+    const fr = { id: 'b', name: 'Grillen', sort: 1, days: ['2027-03-12'] };
+    expect(dutiesOn([all, fr], '2027-03-12').map((d) => d.id)).toEqual(['a', 'b']);
+    expect(dutiesOn([all, fr], '2027-03-13').map((d) => d.id)).toEqual(['a']);
   });
 });
 

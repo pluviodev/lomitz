@@ -145,6 +145,12 @@ describe('verbindliche Anmeldung', () => {
     await addGame('c', 'TEST Spiel C');
     expect((await fn('admission', { ...body, choices: { [ed.starts_on]: dutyId } }, tokens.c)).body).toEqual({ error: 'missing_day' });
   });
+  it('Dienst an einem Tag, an dem er nicht angeboten wird → bad_duty', async () => {
+    await service.from('duties').update({ days: [ed.ends_on] }).eq('id', dutyId);
+    const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId), ride_mode: 'self' }, tokens.c);
+    await service.from('duties').update({ days: null }).eq('id', dutyId);
+    expect(r.body).toEqual({ error: 'bad_duty' });
+  });
   it('vollständige Eckdaten → dabei, Zusage-Mail mit Kontodaten', async () => {
     const r = await fn('admission', { action: 'details', arrival: ed.starts_on, departure: ed.ends_on, choices: allDays(dutyId), ride_mode: 'self' }, tokens.c);
     expect(r.body).toEqual({ ok: true, confirmed_now: true, mail: 'skipped' });

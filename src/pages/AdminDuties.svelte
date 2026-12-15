@@ -56,6 +56,19 @@
     await load();
   }
 
+  // Tag an/aus; alle Tage an = null (gilt dann auch, wenn sich die Tage der Ausgabe ändern)
+  async function toggleDay(d: Duty, day: string) {
+    const cur = d.days ?? days;
+    const next = cur.includes(day) ? cur.filter((x) => x !== day) : [...cur, day].sort();
+    const value = days.every((x) => next.includes(x)) ? null : next;
+    const { error } = await supabase.from('duties').update({ days: value }).eq('id', d.id);
+    msg = error ? 'Speichern hat nicht geklappt.' : null;
+    await load();
+  }
+  const isOn = (d: Duty, day: string) => d.days === null || d.days.includes(day);
+  // In der Übersicht: Dienste des Tages, dazu alte Angaben für inzwischen abgewählte Tage
+  const shownOn = (day: string) => duties.filter((du) => isOn(du, day) || who(du.id, day).length);
+
   async function remove(d: Duty) {
     const { error } = await supabase.from('duties').delete().eq('id', d.id);
     confirmDel = null;
@@ -81,10 +94,16 @@
 
   {#if duties.length}
     <h2>Dienste</h2>
+    <p class="hint">Unter jedem Dienst die Tage, an denen er gebraucht wird – nur dort kann man ihn wählen. Tage ohne Dienst fragt das Formular gar nicht ab.</p>
     {#each duties as du (du.id)}
       <div class="duty">
         <input class="input name" value={du.name} aria-label="Name" onchange={(e) => rename(du, e.currentTarget.value)} />
         <button class="lnk" onclick={() => (confirmDel = du.id)}>löschen</button>
+      </div>
+      <div class="days" role="group" aria-label={`Tage für ${du.name}`}>
+        {#each days as d}
+          <button class="chip" class:on={isOn(du, d)} aria-pressed={isOn(du, d)} onclick={() => toggleDay(du, d)}>{formatDayLabel(d).split(',')[0]}</button>
+        {/each}
       </div>
       {#if confirmDel === du.id}
         <div class="really">
@@ -100,7 +119,7 @@
     {#each days as d}
       <div class="day">
         <b>{formatDayLabel(d)}</b>
-        {#each duties as du (du.id)}
+        {#each shownOn(d) as du (du.id)}
           {@const names = who(du.id, d)}
           <div class="row"><span>{du.name} ({names.length})</span><b>{names.join(', ') || '–'}</b></div>
         {/each}
@@ -120,6 +139,9 @@
   .duty { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; max-width: 560px; }
   .input.name { padding: 8px 10px; }
   .day { margin-bottom: 16px; }
+  .days { display: flex; gap: 6px; flex-wrap: wrap; margin: -2px 0 14px; }
+  .chip { border: 2px solid var(--ink); background: none; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; opacity: .45; }
+  .chip.on { background: var(--lime); opacity: 1; }
   .lnk { background: none; border: 0; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 13px; }
   .really { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 8px 10px; background: rgba(207, 232, 74, .35); font-size: 14px; font-weight: 600; }
 </style>

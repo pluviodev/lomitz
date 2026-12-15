@@ -32,7 +32,13 @@ export function stayDays(days: string[], arrival: string, departure: string): st
   return days.filter((d) => d >= arrival && d <= departure);
 }
 
-export interface Duty { id: string; name: string; sort: number }
+/** days: Tage, an denen der Dienst gebraucht wird (null = alle Tage) */
+export interface Duty { id: string; name: string; sort: number; days: string[] | null }
+
+/** Dienste, die an diesem Tag angeboten werden. */
+export function dutiesOn(duties: Duty[], day: string): Duty[] {
+  return duties.filter((d) => d.days === null || d.days.includes(day));
+}
 
 export interface DetailsInput {
   arrival: string;
