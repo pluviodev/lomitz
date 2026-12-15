@@ -44,7 +44,12 @@ serve(async (req) => {
     const { data, error } = await service.rpc('admission_tick');
     if (error) throw error;
     const counts = { sent: 0, failed: 0, skipped: 0 };
-    for (const m of (data ?? []) as { kind: MailKind; registration_id: string }[]) counts[await mailTo(m.registration_id, m.kind)]++;
+    // Pakete zu 5 parallel: 50 Freischalt-Mails sollen nicht nacheinander eine Minute dauern
+    const list = (data ?? []) as { kind: MailKind; registration_id: string }[];
+    for (let i = 0; i < list.length; i += 5) {
+      const res = await Promise.all(list.slice(i, i + 5).map((m) => mailTo(m.registration_id, m.kind)));
+      for (const r of res) counts[r]++;
+    }
     return json({ ok: true, ...counts });
   }
 
