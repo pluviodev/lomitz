@@ -8,7 +8,7 @@
 </script>
 
 <article class="card">
-  <div class="img" style={g.thumb_url ? `background-image:url(${g.thumb_url})` : ''}>{#if !g.thumb_url}<span>{group.title.trim().slice(0, 1).toUpperCase()}</span>{/if}</div>
+  <div class="img" style={g.thumb_url ? `background-image:url('${g.thumb_url}')` : ''}>{#if !g.thumb_url}<span>{group.title.trim().slice(0, 1).toUpperCase()}</span>{/if}</div>
   <div class="body">
     <h3>
       {#if g.bgg_id}<a href={`https://boardgamegeek.com/boardgame/${g.bgg_id}`} target="_blank" rel="noopener">{group.title}</a>{:else}{group.title}{/if}
