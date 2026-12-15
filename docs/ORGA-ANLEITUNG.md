@@ -52,7 +52,7 @@ Bearbeiten, mit ↑ ↓ sortieren, löschen. Wandert bei „Neue Ausgabe“ mit 
 **So läuft die verbindliche Anmeldung:**
 1. Zum eingestellten Zeitpunkt bekommen alle Vorangemeldeten des Links automatisch eine Mail („Jetzt verbindlich anmelden“).
 2. Wer zuerst tippt, bekommt einen Platz. Sind alle Plätze vergeben, landet man auf der Warteliste (in Klick-Reihenfolge).
-3. Mit Platz: 48 Stunden Zeit für die **Eckdaten** – Anreise, Abreise, Dienst je Tag, mindestens ein Spiel, das man mitbringt. Danach „Dabei“ + Mail mit Betrag und Bankdaten.
+3. Mit Platz: 48 Stunden Zeit für die **Eckdaten** – Anreise, Abreise, wie man hinkommt (Auto mit Plätzen / sucht Mitfahrt / selbst), Dienst je Tag, mindestens ein Spiel, das man mitbringt. Danach „Dabei“ + Mail mit Betrag und Bankdaten.
 4. Wer die Eckdaten schon vorab eingetragen hat, ist beim Tippen sofort „Dabei“.
 5. Ohne Eckdaten nach 48 Stunden verfällt der Platz (Mail an die Person), die nächste Person auf der Warteliste rückt automatisch nach. Das prüft das Portal alle 5 Minuten.
 
@@ -90,6 +90,8 @@ Danach Einstellungen kurz durchsehen und neue Einladungslinks anlegen.
 ## 7. Was Teilnehmer sehen
 
 - **Mein Lomitz:** Status, Termin bzw. Knopf „Ich bin wirklich dabei“, Frist, Eckdaten (auch schon vorab), Beitrag, Überweisungsdaten (sobald dabei), eigene Spiele, Absagen (nach dem Stichtag mit Kostenhinweis), nach dem Event die Restgeld-Wahl.
+- **Forum** (nur für „Dabei“): Fragen stellen und beantworten, nur Vornamen sichtbar, keine Mails. Wer gefragt hat, kann „erledigt“ setzen; die Orga kann Fragen und Antworten löschen.
+- **Mitfahren** (nur für „Dabei“): Autos mit freien Plätzen und Suchende, je mit Ort und An-/Abreisetag. „Mitfahrt anfragen“ bzw. „Mitnehmen anbieten“, der andere sagt zu oder ab; Absprachen per Nachricht im Portal. Freie Plätze zählen automatisch runter. Offene Anfragen stehen als Zahl im Menü und auf „Mein Lomitz“.
 - **Spiele:** alle Spiele, die die „Dabei“-Leute mitbringen (gleiche Spiele nur einmal, mit allen Namen), mit Bild, Spielerzahl, Dauer, Komplexität; Filter; „Will ich spielen“ / „Kann ich erklären“.
 - **Info:** Infotext, Ablaufplan, Knopf „In den Kalender“. (Keine Liste, wer dabei ist – die sieht nur die Orga in der Teilnehmerliste.)
 - **FAQ & Haus:** häufige Fragen, Hausordnung, Spülmaschine, Checkliste vor der Abreise zum Abhaken.
