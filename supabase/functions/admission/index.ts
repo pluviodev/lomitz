@@ -17,8 +17,10 @@ async function mailTo(registrationId: string, kind: MailKind): Promise<SendResul
   const p = r!.profiles as unknown as { name: string; email: string };
   const m = buildMail(kind, e.mail_templates, mailVars(e, {
     name: p.name, amount: Number(r!.amount ?? e.price_regular), portalLink: SITE_URL,
-    deadline: r!.reserved_until ? `${formatDateTime(r!.reserved_until)} Uhr` : '',
+    // ohne Frist (Orga): kein Datum und keine Verfall-Drohung
+    deadline: r!.reserved_until ? `${formatDateTime(r!.reserved_until)} Uhr` : 'zum Wochenende (als Orga hast du keine Frist)',
   }));
+  if (!r!.reserved_until) m.text = m.text.replace(/ ?Sonst verfällt der Platz[^.]*\./, '');
   return sendAndLog({ editionId: e.id, kind, toProfileId: r!.profile_id, to: p.email, subject: m.subject, text: m.text });
 }
 

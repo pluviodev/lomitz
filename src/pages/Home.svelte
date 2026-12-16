@@ -170,6 +170,8 @@
           {/if}
           {#if reg.status === 'reserved' && reg.reserved_until}
             <p class="hint"><b>Dein Platz ist bis {formatDateTime(reg.reserved_until)} Uhr reserviert.</b> Trag bis dahin deine Eckdaten ein – sonst verfällt er und geht an die nächste Person auf der Warteliste.</p>
+          {:else if reg.status === 'reserved'}
+            <p class="hint"><b>Dein Platz ist reserviert.</b> Als Orga hast du keine Frist – trag deine Eckdaten ein, wann es dir passt.</p>
           {/if}
           {#if rideOpen}<p class="notice"><a href="#/mitfahren">Du hast {rideOpen} offene Mitfahr-{rideOpen === 1 ? 'Anfrage' : 'Anfragen'} →</a></p>{/if}
           {#if reg.status === 'waitlist'}<p class="hint">Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.</p>{/if}

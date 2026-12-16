@@ -189,6 +189,13 @@ describe('verbindliche Anmeldung', () => {
     const { data: inv } = await service.from('invites').select('open_mail_sent_at').eq('id', inviteId).single();
     expect(inv!.open_mail_sent_at).toBeTruthy();
   });
+  it('Orga: reserviert ohne Frist, Takt lässt den Platz stehen', async () => {
+    await service.from('registrations').update({ is_orga: true }).eq('id', (await reg('e')).id);
+    const r = await fn('admission', { action: 'commit' }, tokens.e);
+    expect(r.body).toMatchObject({ ok: true, status: 'reserved', reserved_until: null });
+    await fn('admission', { action: 'tick' }, tokens.admin);
+    expect((await reg('e')).status).toBe('reserved');
+  });
   it('Freischaltung in die Zukunft verschoben → Mail geht später erneut', async () => {
     await service.from('invites').update({ opens_at: new Date(Date.now() + 3_600_000).toISOString() }).eq('id', inviteId);
     const { data: inv } = await service.from('invites').select('open_mail_sent_at').eq('id', inviteId).single();
