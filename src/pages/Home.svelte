@@ -4,6 +4,7 @@
   import Nav from '../components/Nav.svelte';
   import Unreachable from '../components/Unreachable.svelte';
   import DetailsForm from '../components/DetailsForm.svelte';
+  import GameSheet from '../components/GameSheet.svelte';
   import { auth } from '../lib/session.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, openIncomingRides, resetMyStatus, type Edition, type Registration } from '../lib/data';
@@ -33,6 +34,7 @@
   let editDetails = $state(false);
   let dutyText = $state<{ day: string; text: string }[]>([]);
   let rideOpen = $state(0);
+  let addingGame = $state(false);
 
   $effect(() => {
     const t = setInterval(() => (now = new Date()), 30_000);
@@ -252,7 +254,7 @@
           {/each}
         </div>
         {#if canBringGames}
-          <a class="add" href="#/spiele/neu">+ Spiel eintragen</a>
+          <button class="add" onclick={() => (addingGame = true)}>+ Spiel eintragen</button>
         {:else}
           <p class="hint">Spiele kannst du gerade nicht eintragen.</p>
         {/if}
@@ -260,6 +262,9 @@
     </div>
   {/if}
 {/if}
+
+
+{#if addingGame}<GameSheet onclose={() => (addingGame = false)} ondone={() => { addingGame = false; load(); }} />{/if}
 
 <style>
   .head { height: 170px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 0 16px 20px; }
@@ -295,7 +300,7 @@
   .go-two { display: grid; gap: 10px; max-width: 520px; }
   .dh { margin: 22px 0 0; font-size: 20px; }
   .edit { margin-top: 12px; display: block; }
-  .add { display: block; margin-top: 14px; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
+  .add { display: block; width: 100%; background: transparent; color: var(--ink); cursor: pointer; font: inherit; margin-top: 14px; border: 2.5px dashed var(--ink); padding: 12px; text-align: center; font-weight: 800; font-size: 13px; text-transform: uppercase; border-radius: 4px; text-decoration: none; }
   @media (min-width: 700px) {
     .head { height: 210px; padding: 0 40px 26px; }
     .grid { grid-template-columns: 1.2fr 1fr; }

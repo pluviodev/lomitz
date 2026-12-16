@@ -1,6 +1,6 @@
 # Stand – Lomitz-Portal
 
-**Zuletzt aktualisiert:** 15.12.2026 · **Live:** https://pluviodev.github.io/lomitz/
+**Zuletzt aktualisiert:** 16.12.2026 · **Live:** https://pluviodev.github.io/lomitz/
 
 ## Fertig und live
 
@@ -16,6 +16,7 @@
 | Spielregeln (09.12.) | Lukas' Regel-Mail als 8 Abschnitte unter „Spielregeln & Haus“ (Anreise, Schlafen/Mitbringen, Spiele, Essen/Getränke, Alkohol/Rauchen, Ofen, Umgebung/Einkaufen, Aufräumen/Pfand); FAQ um Anreise, Mitbringen, Getränke ergänzt, Essen jetzt „vegan“; Adresse Alte Dorfstraße 24, 29491 Prezelle | – |
 | M6 Verbindlich (15.12.) | Link-Anmeldung = **Vorab-Anmeldung**; je Link **Freischalt-Zeitpunkt** (änderbar) → Mail + Knopf „Ich bin wirklich dabei“, first come first served (Sperre, Lasttest 50 gleichzeitig OK), sonst Warteliste; **48 h reserviert** für Eckdaten (An-/Abreise, Dienst je Tag oder nichts, mind. 1 Spiel), dann „Dabei“ + Kontodaten-Mail; Eckdaten schon vorab möglich → sofort dabei; Verfall + Nachrücken automatisch (pg_cron alle 5 Min → Function `admission`). Dienste nur Angaben (keine Höchstzahl), Admin-Reiter „Dienste“ mit Übersicht. **Sammlung + Wünsche aus der Oberfläche entfernt** (Daten bleiben), Spiele-Seite nur „Dabei“. Kochhilfe-Frage 2027 aus. Migrationen 0014–0017 (0016: Takt-Timeout 120 s; 0017: Orga-Link läuft wie alle, setzt `is_orga` + Rolle Orga-Helfer in `register`). Plätze 2027: 37. 0018: Orga-Helfer dürfen Rundmail, Dienste, Ablaufplan, FAQ & Haus (Admin-only bleiben Zusagen, Einladungen, allg. Einstellungen, Rollen). 0019: „Wer ist dabei“ auf Info entfernt, Sicht participants_public gelöscht – Teilnehmer sehen keine Namensliste | `…/2026-12-15-m6-verbindlich.md` |
 | Forum + Mitfahren (15.12.) | Seiten `#/forum` (+ `#/forum/<id>`) und `#/mitfahren`, nur für „Dabei“ (+ Orga lesen/moderieren), Namen nur Vorname, keine Mails. Mitfahrt (Auto+Ort+Plätze / sucht ab Ort / selbst) Pflicht in den Eckdaten (save_details neu mit p_ride_*); Anfragen/Zusagen über RPCs `ride_request`/`ride_answer` (Plätze unter Sperre), Nachrichten je Anfrage. Offene Anfragen als Zahl im Menü. Teilnehmerliste/CSV mit Spalte Mitfahrt. Migration 0020 (Bestands-Eckdaten ohne Mitfahrt → `details_done_at` zurückgesetzt) | – |
+| Feinschliff (16.12.) | „+ Spiel eintragen“ auf Mein Lomitz und Spiele öffnet ein Fenster über der Seite (Komponente `GameSheet`), kein Seitenwechsel mehr; Liste lädt danach neu. FAQ: Eintrag „Gibt es eine Sauna?“ + Saunahandtuch in „Was muss ich mitbringen?“ (nur DB) | – |
 
 Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielfigur), Link-Kategorie **Orga-Team** (automatisch dabei, steht zuerst), Admin kann Links und Anmeldungen löschen.
 
