@@ -83,7 +83,7 @@
   <form class="details" onsubmit={save} novalidate>
     <div class="two">
       <div>
-        <label class="label" for="arr">Anreise</label>
+        <label class="label" for="arr">Voraussichtliche Anreise</label>
         <select id="arr" class="input" bind:value={arrival}>
           <option value="" disabled>Tag wählen</option>
           {#each days as d}<option value={d}>{formatDayLabel(d)}</option>{/each}
@@ -91,7 +91,7 @@
         {#if errors.arrival}<p class="err">{errors.arrival}</p>{/if}
       </div>
       <div>
-        <label class="label" for="dep">Abreise</label>
+        <label class="label" for="dep">Voraussichtliche Abreise</label>
         <select id="dep" class="input" bind:value={departure}>
           <option value="" disabled>Tag wählen</option>
           {#each days as d}<option value={d}>{formatDayLabel(d)}</option>{/each}

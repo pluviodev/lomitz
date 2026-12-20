@@ -189,8 +189,8 @@
               <div class="row"><span>Bezahlt</span><b>{reg.paid ? 'ja' : 'noch offen'}</b></div>
             {/if}
             {#if reg.details_done_at && reg.arrival_day && reg.departure_day && !editDetails}
-              <div class="row"><span>Anreise</span><b>{formatDayLabel(reg.arrival_day)}</b></div>
-              <div class="row"><span>Abreise</span><b>{formatDayLabel(reg.departure_day)}</b></div>
+              <div class="row"><span>Voraussichtliche Anreise</span><b>{formatDayLabel(reg.arrival_day)}</b></div>
+              <div class="row"><span>Voraussichtliche Abreise</span><b>{formatDayLabel(reg.departure_day)}</b></div>
               {#if reg.ride_mode}
                 <div class="row"><span>Anreise mit</span><b>{reg.ride_mode === 'car' ? `Auto ab ${reg.ride_from}, ${reg.ride_seats} Plätze` : reg.ride_mode === 'seek' ? `sucht Mitfahrt ab ${reg.ride_from}` : 'kommt selbst hin'}</b></div>
               {/if}
