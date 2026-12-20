@@ -27,7 +27,7 @@ Zusätzlich (nach Wunsch jh): optionales Passwort, Logo (O = Würfel, I = Spielf
 
 1. **Einstellungen füllen** (Orga): Bankdaten, Infotext, Ablaufplan; FAQ ergänzen (Parken, WLAN fehlen noch). Ohne Bankdaten steht in der Zusage-Mail keine IBAN.
 2. **Zusage-Mail einmal echt testen** (jh): eigene Test-Anmeldung über einen Link, auf „Dabei“ setzen, Mail prüfen, Anmeldung + Link wieder löschen.
-3. **Deutsche Login-Mail-Vorlage** (`supabase/templates/magic-link.html`) im Supabase-Dashboard unter Authentication → Emails → Magic Link einfügen (jh).
+3. ~~Deutsche Login-Mail-Vorlage~~ – erledigt 20.12. (per Management-API gesetzt; Link mit `token_hash`, Scanner verbrauchen ihn nicht mehr). Spam-Hinweis nach Login-Link + Anmeldung steht in der App.
 4. **Anleitung** `docs/ORGA-ANLEITUNG.md` an den Orga-Chef geben.
 5. Bei jeder neuen/geänderten Seite: `node --env-file=.env.test.local tools/mobile-check.mjs <url> <ordner>` (90 % nutzen das Handy).
 
