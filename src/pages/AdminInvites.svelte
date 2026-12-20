@@ -3,7 +3,7 @@
   import Nav from '../components/Nav.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, type Edition } from '../lib/data';
-  import { newInviteCode } from '../lib/core/invite.ts';
+  import { newInviteCode, unpromisedSeats, unusedOf } from '../lib/core/invite.ts';
   import { formatDateTime } from '../lib/core/dates.ts';
 
   type Invite = {
@@ -13,6 +13,8 @@
 
   let edition = $state<Edition | null>(null);
   let invites = $state<Invite[]>([]);
+  let regs = $state<{ status: string; invite_id: string | null }[]>([]);
+  const free = $derived(edition ? unpromisedSeats(edition.capacity, regs, invites) : 0);
   let label = $state('');
   let kind = $state<'orga' | 'returning' | 'normal'>('normal');
   let maxUses = $state('');
@@ -46,12 +48,17 @@
     const { data } = await supabase.from('invites').select('id, code, label, kind, max_uses, use_count, disabled, opens_at, open_mail_sent_at')
       .eq('edition_id', edition!.id).order('created_at', { ascending: false });
     invites = (data ?? []) as Invite[];
+    const { data: r } = await supabase.from('registrations').select('status, invite_id').eq('edition_id', edition!.id);
+    regs = r ?? [];
   }
 
   async function create(e: SubmitEvent) {
     e.preventDefault();
     failed = null;
-    const n = maxUses.trim() === '' ? null : Math.max(1, Math.floor(Number(maxUses)));
+    const n = Math.floor(Number(maxUses));
+    if (maxUses.trim() === '' || !(n >= 1)) { failed = 'Bitte gib an, wie viele sich über den Link anmelden können.'; return; }
+    await load();
+    if (n > free) { failed = free ? free === 1 ? 'Es ist nur noch 1 Platz frei.' : `Es sind nur noch ${free} Plätze frei.` : 'Es sind keine Plätze mehr frei.'; return; }
     const { error } = await supabase.from('invites').insert({
       edition_id: edition!.id, code: newInviteCode(), label: label.trim() || 'Einladung', kind, max_uses: n,
       opens_at: toIso(opensAt),
@@ -72,6 +79,11 @@
   }
 
   async function toggle(i: Invite) {
+    failed = null;
+    if (i.disabled) {
+      await load();
+      if (unusedOf(i) > free) { failed = `„${i.label}“ hat noch ${unusedOf(i)} offene Anmeldungen, frei sind aber nur ${free}. Erst einen anderen Link sperren.`; return; }
+    }
     await supabase.from('invites').update({ disabled: !i.disabled }).eq('id', i.id);
     await load();
   }
@@ -113,7 +125,8 @@
     </div>
     <div>
       <label class="label" for="max">Max. Anmeldungen</label>
-      <input id="max" class="input" inputmode="numeric" placeholder="unbegrenzt" bind:value={maxUses} />
+      <input id="max" class="input" inputmode="numeric" placeholder={`höchstens ${free}`} bind:value={maxUses} />
+      <p class="hint">Noch frei: <b>{free} von {edition?.capacity ?? '–'}</b> – schon abgezogen sind alle, die einen Platz haben, Vorangemeldete und noch ungenutzte Anmeldungen der anderen Links.</p>
     </div>
     <button class="btn" type="submit">Link anlegen</button>
   </form>
