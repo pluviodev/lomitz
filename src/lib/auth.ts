@@ -2,7 +2,7 @@ export type OtpType = 'email' | 'magiclink' | 'signup' | 'invite';
 const TYPES: OtpType[] = ['email', 'magiclink', 'signup', 'invite'];
 
 export const NEUTRAL_LOGIN_MSG =
-  'Falls es zu dieser Adresse einen Account gibt, kommt gleich eine Mail mit deinem Login-Link.';
+  'Falls es zu dieser Adresse einen Account gibt, kommt gleich eine Mail mit deinem Login-Link. Nichts da? Schau unbedingt im Spam-Ordner nach (Absender: Lomitz-Orga).';
 
 export function readTokenHash(search: string): { tokenHash: string; type: OtpType } | null {
   const p = new URLSearchParams(search);

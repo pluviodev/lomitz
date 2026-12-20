@@ -69,6 +69,7 @@
       {:else if phase === 'done'}
         <p class="sub">Vorab-Anmeldung ist da!</p>
         <p>Wir haben dir eine Mail mit deinem Login-Link geschickt. Im Portal siehst du, ab wann du dich verbindlich anmelden kannst – und kannst deine Eckdaten schon vorab eintragen.</p>
+        <p><strong>Keine Mail da? Schau unbedingt im Spam-Ordner nach</strong> (Absender: Lomitz-Orga) und markiere sie als „Kein Spam“ – sonst landen auch die nächsten Mails (Freischaltung, Kontodaten) dort.</p>
       {:else if phase === 'already'}
         <p class="sub">Du bist schon angemeldet.</p>
         <p><a class="btn" href="#/">Login-Link anfordern</a></p>
