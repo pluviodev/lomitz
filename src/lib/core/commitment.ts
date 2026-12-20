@@ -1,7 +1,7 @@
 /** Verbindliche Anmeldung (M6): Freischaltung, Eckdaten, Dienste. */
 import { formatDateTime } from './dates.ts';
 
-export const RESERVE_HOURS = 48;
+export const RESERVE_HOURS = 7 * 24;
 
 export type Opening = { state: 'unset' } | { state: 'soon' | 'open'; at: string };
 

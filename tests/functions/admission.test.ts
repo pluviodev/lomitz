@@ -123,13 +123,13 @@ describe('verbindliche Anmeldung', () => {
   it('ohne Login → 403', async () => {
     expect((await fn('admission', { action: 'commit' })).status).toBe(403);
   });
-  it('nach der Freischaltung: Platz 48 h reserviert, zweiter Klick ändert nichts', async () => {
+  it('nach der Freischaltung: Platz eine Woche reserviert, zweiter Klick ändert nichts', async () => {
     await service.from('invites').update({ opens_at: new Date(Date.now() - 60_000).toISOString() }).eq('id', inviteId);
     const r = await fn('admission', { action: 'commit' }, tokens.c);
     expect(r.body).toMatchObject({ ok: true, status: 'reserved', mail: 'skipped' });
     const hours = (Date.parse(r.body.reserved_until) - Date.now()) / 3_600_000;
-    expect(hours).toBeGreaterThan(47.9);
-    expect(hours).toBeLessThanOrEqual(48);
+    expect(hours).toBeGreaterThan(167.9);
+    expect(hours).toBeLessThanOrEqual(168);
     expect((await fn('admission', { action: 'commit' }, tokens.c)).body).toMatchObject({ ok: true, status: 'reserved', mail: 'none' });
   });
   it('Frist und Status kann man nicht selbst setzen', async () => {

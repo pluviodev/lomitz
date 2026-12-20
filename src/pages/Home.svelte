@@ -146,7 +146,7 @@
         {#if reg.details_done_at}
           <p class="go-txt">Deine Eckdaten sind schon da – bekommst du einen Platz, bist du sofort dabei und überweist dann {formatEuro(amount)}.</p>
         {:else}
-          <p class="go-txt">Bekommst du einen Platz, ist er 48 Stunden für dich reserviert. In der Zeit trägst du deine Eckdaten ein, danach überweist du {formatEuro(amount)}.</p>
+          <p class="go-txt">Bekommst du einen Platz, ist er eine Woche für dich reserviert. In der Zeit trägst du deine Eckdaten ein, danach überweist du {formatEuro(amount)}.</p>
         {/if}
         <div class="go-two">
           <button class="btn go-btn" onclick={commit} disabled={committing}>{committing ? 'Einen Moment …' : 'Ja, ich bin dabei'}</button>

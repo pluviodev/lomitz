@@ -44,7 +44,7 @@
   const at = (r: Row) => Date.parse(r.committed_at ?? r.registered_at);
   const GROUPS: { status: RegStatus; title: string; expl: string }[] = [
     { status: 'confirmed', title: 'Dabei', expl: 'Eckdaten sind da (Orga-Team und von Hand Zugesagte ggf. noch ohne).' },
-    { status: 'reserved', title: 'Reserviert', expl: 'Haben einen Platz und 48 Stunden für ihre Eckdaten.' },
+    { status: 'reserved', title: 'Reserviert', expl: 'Haben einen Platz und eine Woche Zeit für ihre Eckdaten.' },
     { status: 'waitlist', title: 'Warteliste', expl: 'In Klick-Reihenfolge. Wird ein Platz frei, rückt die erste Person automatisch nach (alle 5 Minuten geprüft).' },
     { status: 'registered', title: 'Vorangemeldet', expl: 'Noch nicht verbindlich angemeldet.' },
     { status: 'expired', title: 'Verfallen', expl: 'Eckdaten kamen nicht rechtzeitig. „zurücksetzen“ = wieder vorangemeldet.' },

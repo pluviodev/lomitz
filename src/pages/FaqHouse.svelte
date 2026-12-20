@@ -47,7 +47,7 @@
   <main class="page">
     <h1 class="h-display">FAQ & Haus</h1>
 
-    {#if loaded && !sections.length}<p class="muted">Hier kommen bald FAQ, Hausordnung und Co.</p>{/if}
+    {#if loaded && !sections.length}<p class="muted">Hier kommen bald FAQ und Spielregeln.</p>{/if}
 
     {#if g.faq.length}
       <h2>Häufige Fragen</h2>

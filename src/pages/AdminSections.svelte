@@ -19,7 +19,7 @@
   const HEAD: Record<SectionKind, string> = { faq: 'FAQ-Fragen', house: 'Haus-Infos', checklist: 'Checklisten' };
   const HELP: Record<SectionKind, string> = {
     faq: 'Titel = die Frage, Text = die Antwort.',
-    house: 'z. B. Hausordnung, Spülmaschine. Erscheint zum Aufklappen.',
+    house: 'z. B. Spielregeln, Anreise, Essen. Erscheint zum Aufklappen.',
     checklist: 'Jede Zeile mit „- “ am Anfang wird ein Punkt zum Abhaken. Andere Zeilen erscheinen als Text darunter.',
   };
 

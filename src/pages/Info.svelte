@@ -60,7 +60,7 @@
       <p class="muted">Der Ablaufplan kommt noch.</p>
     {/each}
 
-    <a class="faqlink" href="#/faq">FAQ, Hausordnung und Checkliste vor der Abreise →</a>
+    <a class="faqlink" href="#/faq">FAQ und Spielregeln fürs Wochenende →</a>
   </main>
 {/if}
 

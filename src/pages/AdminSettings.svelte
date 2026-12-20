@@ -26,7 +26,7 @@
   const KINDS: { kind: MailKind; label: string }[] = [
     { kind: 'registered', label: 'Vorab-Anmeldung eingegangen' },
     { kind: 'open', label: 'Verbindliche Anmeldung ist offen' },
-    { kind: 'reserved', label: 'Platz reserviert (48 h für Eckdaten)' },
+    { kind: 'reserved', label: 'Platz reserviert (eine Woche für Eckdaten)' },
     { kind: 'confirmed', label: 'Du bist dabei (mit Kontodaten)' },
     { kind: 'waitlist', label: 'Warteliste' },
     { kind: 'expired', label: 'Reservierung verfallen' },
