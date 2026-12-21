@@ -23,7 +23,8 @@ describe('newInviteCode', () => {
 });
 
 describe('unpromisedSeats', () => {
-  const inv = (id: string, max_uses: number | null, use_count: number, disabled = false) => ({ id, max_uses, use_count, disabled });
+  const inv = (id: string, max_uses: number | null, use_count: number, disabled = false, kind: 'orga' | 'returning' | 'normal' = 'returning') =>
+    ({ id, kind, max_uses, use_count, disabled });
   it('zieht Belegte, Vorangemeldete und ungenutzte Anmeldungen ab', () => {
     const regs = [
       ...Array(12).fill({ status: 'confirmed', invite_id: 'a' }),
@@ -36,4 +37,8 @@ describe('unpromisedSeats', () => {
     expect(unpromisedSeats(10, [{ status: 'registered', invite_id: null }, { status: 'registered', invite_id: 'x' }], [inv('a', 5, 0, true)])).toBe(10);
   });
   it('nie unter 0', () => expect(unpromisedSeats(2, [], [inv('a', 5, 0)])).toBe(0));
+  it('normale Links halten nichts fest', () => {
+    const regs = [{ status: 'registered', invite_id: 'n' }, { status: 'waitlist', invite_id: 'n' }, { status: 'confirmed', invite_id: 'n' }];
+    expect(unpromisedSeats(10, regs, [inv('n', 50, 3, false, 'normal'), inv('o', 2, 0, false, 'orga')])).toBe(7);
+  });
 });

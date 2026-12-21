@@ -3,7 +3,7 @@
   import Nav from '../components/Nav.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, type Edition } from '../lib/data';
-  import { newInviteCode, unpromisedSeats, unusedOf } from '../lib/core/invite.ts';
+  import { holdsSeats, newInviteCode, unpromisedSeats, unusedOf } from '../lib/core/invite.ts';
   import { formatDateTime } from '../lib/core/dates.ts';
 
   type Invite = {
@@ -55,10 +55,14 @@
   async function create(e: SubmitEvent) {
     e.preventDefault();
     failed = null;
-    const n = Math.floor(Number(maxUses));
-    if (maxUses.trim() === '' || !(n >= 1)) { failed = 'Bitte gib an, wie viele sich über den Link anmelden können.'; return; }
-    await load();
-    if (n > free) { failed = free ? free === 1 ? 'Es ist nur noch 1 Platz frei.' : `Es sind nur noch ${free} Plätze frei.` : 'Es sind keine Plätze mehr frei.'; return; }
+    const n = maxUses.trim() === '' ? null : Math.floor(Number(maxUses));
+    if (n !== null && !(n >= 1)) { failed = 'Max. Anmeldungen: bitte eine Zahl ab 1.'; return; }
+    if (holdsSeats({ kind })) {
+      // Orga/Stammgast halten ihre Plätze fest – nicht mehr als frei sind
+      if (n === null) { failed = 'Orga- und Stammgast-Links brauchen eine Höchstzahl.'; return; }
+      await load();
+      if (n > free) { failed = free ? free === 1 ? 'Es ist nur noch 1 Platz frei.' : `Es sind nur noch ${free} Plätze frei.` : 'Es sind keine Plätze mehr frei.'; return; }
+    }
     const { error } = await supabase.from('invites').insert({
       edition_id: edition!.id, code: newInviteCode(), label: label.trim() || 'Einladung', kind, max_uses: n,
       opens_at: toIso(opensAt),
@@ -80,7 +84,7 @@
 
   async function toggle(i: Invite) {
     failed = null;
-    if (i.disabled) {
+    if (i.disabled && holdsSeats(i)) {
       await load();
       if (unusedOf(i) > free) { failed = `„${i.label}“ hat noch ${unusedOf(i)} offene Anmeldungen, frei sind aber nur ${free}. Erst einen anderen Link sperren.`; return; }
     }
@@ -125,8 +129,13 @@
     </div>
     <div>
       <label class="label" for="max">Max. Anmeldungen</label>
-      <input id="max" class="input" inputmode="numeric" placeholder={`höchstens ${free}`} bind:value={maxUses} />
-      <p class="hint">Noch frei: <b>{free} von {edition?.capacity ?? '–'}</b> – schon abgezogen sind alle, die einen Platz haben, Vorangemeldete und noch ungenutzte Anmeldungen der anderen Links.</p>
+      {#if holdsSeats({ kind })}
+        <input id="max" class="input" inputmode="numeric" placeholder={`höchstens ${free}`} bind:value={maxUses} />
+        <p class="hint">Orga- und Stammgast-Links halten ihre Plätze fest. Noch frei: <b>{free} von {edition?.capacity ?? '–'}</b> – abgezogen sind alle mit Platz, Vorangemeldete aus Orga-/Stammgast-Links und deren ungenutzte Anmeldungen.</p>
+      {:else}
+        <input id="max" class="input" inputmode="numeric" placeholder="unbegrenzt" bind:value={maxUses} />
+        <p class="hint">Vorab anmelden können sich beliebig viele. Bei der Freischaltung gilt: wer zuerst klickt – aktuell {free} Plätze, der Rest kommt auf die Warteliste.</p>
+      {/if}
     </div>
     <button class="btn" type="submit">Link anlegen</button>
   </form>
