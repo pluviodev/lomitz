@@ -3,7 +3,7 @@
   import Nav from '../components/Nav.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, type Edition } from '../lib/data';
-  import { holdsSeats, newInviteCode, unpromisedSeats, unusedOf } from '../lib/core/invite.ts';
+  import { holdsSeats, newInviteCode, unusedOf } from '../lib/core/invite.ts';
   import { formatDateTime } from '../lib/core/dates.ts';
 
   type Invite = {
@@ -13,8 +13,8 @@
 
   let edition = $state<Edition | null>(null);
   let invites = $state<Invite[]>([]);
-  let regs = $state<{ status: string; invite_id: string | null }[]>([]);
-  const free = $derived(edition ? unpromisedSeats(edition.capacity, regs, invites) : 0);
+  /** Plätze, die weder vergeben noch für Orga/Stammgäste freigehalten sind (rechnet der Server) */
+  let free = $state(0);
   let label = $state('');
   let kind = $state<'orga' | 'returning' | 'normal'>('normal');
   let maxUses = $state('');
@@ -48,8 +48,8 @@
     const { data } = await supabase.from('invites').select('id, code, label, kind, max_uses, use_count, disabled, opens_at, open_mail_sent_at')
       .eq('edition_id', edition!.id).order('created_at', { ascending: false });
     invites = (data ?? []) as Invite[];
-    const { data: r } = await supabase.from('registrations').select('status, invite_id').eq('edition_id', edition!.id);
-    regs = r ?? [];
+    const { data: n } = await supabase.rpc('unpromised_seats');
+    free = n ?? 0;
   }
 
   async function create(e: SubmitEvent) {

@@ -18,22 +18,9 @@ export function newInviteCode(): string {
 }
 
 export type SeatInvite = { id: string; kind: 'orga' | 'returning' | 'normal'; disabled: boolean; max_uses: number | null; use_count: number };
-export type SeatReg = { status: string; invite_id: string | null };
 
 /** Orga- und Stammgast-Links halten ihre Plätze fest; normale Links nehmen beliebig viele Vorab-Anmeldungen an. */
 export const holdsSeats = (i: Pick<SeatInvite, 'kind'>) => i.kind !== 'normal';
-
-/**
- * Plätze, die noch keiner hat und die nicht freigehalten sind (wie `held_seats` in der DB): Kapazität minus
- * Reservierte/Dabei, minus Vorangemeldete/Warteliste aus Orga-/Stammgast-Links, minus deren ungenutzte Anmeldungen.
- */
-export function unpromisedSeats(capacity: number, regs: SeatReg[], invites: SeatInvite[]): number {
-  const held = new Set(invites.filter(holdsSeats).map((i) => i.id));
-  const taken = regs.filter((r) => r.status === 'reserved' || r.status === 'confirmed').length;
-  const pending = regs.filter((r) => (r.status === 'registered' || r.status === 'waitlist') && r.invite_id && held.has(r.invite_id)).length;
-  const unused = invites.reduce((s, i) => s + (i.disabled || !holdsSeats(i) ? 0 : unusedOf(i)), 0);
-  return Math.max(0, capacity - taken - pending - unused);
-}
 
 /** Noch nicht genutzte Anmeldungen eines Links. */
 export function unusedOf(i: SeatInvite): number {

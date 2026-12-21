@@ -53,7 +53,7 @@ Für Datenbank/Functions/Tests zusätzlich (nicht im Repo, selbst anlegen):
 
 - Core-Dateien, die eine Function importiert (z. B. `commitment.ts` in `register`), prüft `npm run check` nicht mit – nach Function-Deploy immer kurz aufrufen (BOOT_ERROR!).
 - Lasttests nicht mit vielen Einzel-Logins (Supabase bremst Logins pro IP) – `tests/functions/load.test.ts` ruft die RPC direkt.
-- Neue Tabellen/Sichten in Migrationen **ausdrücklich granten** (Supabase macht das bei neuen Projekten nicht mehr); Sichten nur `select`. Migrationen fortlaufend nummerieren (zuletzt `…0026`).
+- Neue Tabellen/Sichten in Migrationen **ausdrücklich granten** (Supabase macht das bei neuen Projekten nicht mehr); Sichten nur `select`. Migrationen fortlaufend nummerieren (zuletzt `…0027`).
 - `npx supabase db push --remote --yes` · Abfragen: `npx supabase db query --remote --read-only "<eine Anweisung>"`.
 - Edge Functions: `npm run deploy:functions` (`--no-verify-jwt`, Functions prüfen Login selbst). Gmail nur über Port 465.
 - Push mit Workflow-Dateien: `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push` (als pluviodev).
