@@ -8,6 +8,7 @@
   import { answerText, dayText, rideText, exportTable, filterRows, rowAmount, toCsv, type ListFilter, type OrgaRow } from '../lib/core/participants.ts';
   import { formatEuro } from '../lib/core/money.ts';
   import { STATUS_ADMIN } from '../lib/core/types.ts';
+  import { auth } from '../lib/session.svelte';
 
   let edition = $state<Edition | null>(null);
   let rows = $state<OrgaRow[]>([]);
@@ -17,7 +18,9 @@
   onMount(async () => {
     edition = await activeEdition();
     const { data } = await supabase.from('registrations').select('*, profiles(name, email)').eq('edition_id', edition.id);
-    const base = (data ?? []) as OrgaRow[];
+    // Orga-Helfer sehen „Reserviert“ als „Dabei“, nur Admins sehen den Unterschied
+    const isAdmin = auth.profile?.role === 'admin';
+    const base = ((data ?? []) as OrgaRow[]).map((r) => (!isAdmin && r.status === 'reserved' ? { ...r, status: 'confirmed' as const } : r));
     const [duties, choices, pool] = await Promise.all([loadDuties(edition.id), loadChoices(base.map((r) => r.id)), loadPool(edition.id)]);
     rows = base.map((r) => ({
       ...r,
@@ -57,7 +60,7 @@
       <option value="all">Alle</option>
       <option value="confirmed">Dabei</option>
       <option value="waitlist">Warteliste</option>
-      <option value="reserved">Reserviert (Eckdaten offen)</option>
+      {#if auth.profile?.role === 'admin'}<option value="reserved">Reserviert (Eckdaten offen)</option>{/if}
       <option value="registered">Vorangemeldet</option>
       <option value="expired">Verfallen</option>
       <option value="cancelled">Abgesagt</option>
