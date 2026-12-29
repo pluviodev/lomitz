@@ -3,7 +3,6 @@
   import Nav from '../components/Nav.svelte';
   import { supabase } from '../lib/supabase';
   import { activeEdition, callFunction, type Edition, type Registration } from '../lib/data';
-  import { freeSeats } from '../lib/core/admission.ts';
   import { STATUS_ADMIN, type RegStatus } from '../lib/core/types.ts';
   import { formatDateTime } from '../lib/core/dates.ts';
   import { lastMailProblem, type MailLogRow } from '../lib/core/mail.ts';
@@ -16,6 +15,7 @@
   let message = $state<string | null>(null);
   let confirmDel = $state<string | null>(null);
   let logs = $state<MailLogRow[]>([]);
+  let free = $state(0);
 
   onMount(async () => {
     edition = await activeEdition();
@@ -27,6 +27,8 @@
     regs = (data ?? []) as Row[];
     const { data: ml } = await supabase.from('mail_log').select('to_profile_id, kind, error, sent_at').eq('edition_id', edition!.id);
     logs = (ml ?? []) as MailLogRow[];
+    const { data: n } = await supabase.rpc('free_seats_now');
+    free = n ?? 0;
   }
 
   const problemOf = (r: Row) => lastMailProblem(logs, r.profile_id);
@@ -40,7 +42,6 @@
   }
 
   const cancelled = $derived(regs.filter((r) => r.status === 'cancelled'));
-  const free = $derived(edition ? freeSeats(regs, edition) : 0);
   const at = (r: Row) => Date.parse(r.committed_at ?? r.registered_at);
   const GROUPS: { status: RegStatus; title: string; expl: string }[] = [
     { status: 'confirmed', title: 'Dabei', expl: 'Eckdaten sind da (Orga-Team und von Hand Zugesagte ggf. noch ohne).' },
