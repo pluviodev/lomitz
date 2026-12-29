@@ -7,7 +7,7 @@
   import GameSheet from '../components/GameSheet.svelte';
   import { auth } from '../lib/session.svelte';
   import { supabase } from '../lib/supabase';
-  import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, openIncomingRides, resetMyStatus, type Edition, type Registration } from '../lib/data';
+  import { activeEdition, callFunction, loadChoices, loadDuties, myOpening, myRegistration, myWaitlistPosition, openIncomingRides, resetMyStatus, type Edition, type Registration } from '../lib/data';
   import { countdownText, openingOf } from '../lib/core/commitment.ts';
   import { formatDayLabel } from '../lib/core/dates.ts';
   import { formatDateRange, formatDateTime } from '../lib/core/dates.ts';
@@ -34,6 +34,7 @@
   let editDetails = $state(false);
   let dutyText = $state<{ day: string; text: string }[]>([]);
   let rideOpen = $state(0);
+  let waitPos = $state<number | null>(null);
   let addingGame = $state(false);
 
   $effect(() => {
@@ -49,6 +50,7 @@
       reg = await myRegistration(edition.id);
       resetMyStatus();
       rideOpen = reg?.status === 'confirmed' ? await openIncomingRides().catch(() => 0) : 0;
+      waitPos = reg?.status === 'waitlist' ? await myWaitlistPosition().catch(() => null) : null;
       if (reg) {
         opensAt = await myOpening(reg.id);
         const [duties, choices] = await Promise.all([loadDuties(edition.id), loadChoices([reg.id])]);
@@ -174,7 +176,7 @@
             <p class="hint"><b>Dein Platz ist reserviert.</b> Als Orga hast du keine Frist – trag deine Eckdaten ein, wann es dir passt.</p>
           {/if}
           {#if rideOpen}<p class="notice"><a href="#/mitfahren">Du hast {rideOpen} offene Mitfahr-{rideOpen === 1 ? 'Anfrage' : 'Anfragen'} →</a></p>{/if}
-          {#if reg.status === 'waitlist'}<p class="hint">Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.</p>{/if}
+          {#if reg.status === 'waitlist'}<p class="hint">{#if waitPos}<b>Du bist auf Platz {waitPos} der Warteliste.</b> {/if}Sobald ein Platz frei wird, rückst du nach und bekommst eine Mail.</p>{/if}
           {#if reg.status === 'expired'}<p class="hint">Deine Eckdaten kamen nicht rechtzeitig, der Platz ist weitergegangen. Wenn du trotzdem mitkommen möchtest, melde dich bei der Orga.</p>{/if}
           {#if needsDetails || editDetails}
             <h2 class="dh">{editDetails ? 'Eckdaten ändern' : draft ? 'Deine Eckdaten – schon mal vorab' : 'Deine Eckdaten'}</h2>

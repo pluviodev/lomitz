@@ -119,6 +119,11 @@ export async function myOpening(registrationId: string): Promise<string | null> 
   return (data?.opens_at as string | null) ?? null;
 }
 
+export async function myWaitlistPosition(): Promise<number | null> {
+  const { data } = await supabase.rpc('my_waitlist_position');
+  return (data as number | null) ?? null;
+}
+
 export async function loadDuties(editionId: string): Promise<Duty[]> {
   const { data, error } = await supabase.from('duties').select('id, name, sort, days').eq('edition_id', editionId).order('sort');
   if (error) throw error;
